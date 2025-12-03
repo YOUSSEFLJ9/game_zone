@@ -93,7 +93,7 @@ function BgTable({
                 relative p-2 rounded-xl transition-all duration-300 transform hover:scale-105
                 ${
                   selectedTable === imgSrc
-                    ? "ring-4 ring-yellow-400 shadow-lg shadow-yellow-400/50"
+                    ? "ring-4 ring-[#FFB700] shadow-lg shadow-[#FFB700]"
                     : "hover:ring-2 hover:ring-white/60 hover:shadow-md"
                 }
               `}
@@ -109,7 +109,7 @@ function BgTable({
                 />
               </div>
               {selectedTable === imgSrc && (
-                <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                <div className="absolute -top-1 -right-1 w-6 h-6 bg-[#FFB700] rounded-full flex items-center justify-center">
                   <svg
                     className="w-4 h-4 text-black"
                     fill="currentColor"
@@ -152,7 +152,7 @@ function PadList({
               relative p-3 rounded-xl transition-all duration-300 transform hover:scale-105
               ${
                 selectedColor === color
-                  ? "ring-4 ring-yellow-400 shadow-lg shadow-yellow-400/50"
+                  ? "ring-4 ring-[#FFB700] shadow-lg shadow-[#FFB700]"
                   : "hover:ring-2 hover:ring-white/60 hover:shadow-md"
               }
             `}
@@ -177,7 +177,7 @@ function PadList({
               {color}
             </div>
             {selectedColor === color && (
-              <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+              <div className="absolute -top-1 -right-1 w-6 h-6 bg-[#FFB700] rounded-full flex items-center justify-center">
                 <svg
                   className="w-4 h-4 text-black"
                   fill="currentColor"
@@ -221,7 +221,7 @@ function Balls({
                 relative p-3 rounded-2xl transition-all duration-300 transform hover:scale-110
                 ${
                   selectedBall === ballImg
-                    ? "ring-4 ring-yellow-400 shadow-lg shadow-yellow-400/50"
+                    ? "ring-4 ring-[#FFB700] shadow-lg shadow-[#FFB700]"
                     : "hover:ring-2 hover:ring-white/60 hover:shadow-md"
                 }
               `}
@@ -236,7 +236,7 @@ function Balls({
                 />
               </div>
               {selectedBall === ballImg && (
-                <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                <div className="absolute -top-1 -right-1 w-6 h-6 bg-[#FFB700] rounded-full flex items-center justify-center">
                   <svg
                     className="w-4 h-4 text-black"
                     fill="currentColor"
@@ -269,7 +269,7 @@ function MaxScoreList({
   selectedScore: string;
 }) {
   return (
-    <div className="flex flex-col space-y-4">
+<div className="flex flex-col space-y-4">
       {/* <NextImage src={MaxScoreImg} alt="Max score select" className="mx-auto" /> */}
       <div className="w-full p-6 bg-black/60 backdrop-blur-sm rounded-2xl shadow-lg">
         <div className="flex flex-col gap-3">
@@ -281,7 +281,7 @@ function MaxScoreList({
                 relative py-3 px-6 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105
                 ${
                   selectedScore === score
-                    ? "bg-yellow-400 text-black ring-4 ring-yellow-400/50 shadow-lg"
+                    ? "bg-[#FFB700] text-black ring-4 ring-yellow-400/50 shadow-lg"
                     : "bg-white/10 text-white hover:bg-white/20 hover:shadow-md"
                 }
               `}
@@ -647,23 +647,7 @@ function getHueRotation(color: string): number {
 
 // Main component with enhanced layout
 export default function GameSettings() {
-  const handleClick = () => {
-    setShowComponent(true); // Affiche le composant
-    router.push("../game/local"); // Change le lien (URL)
-  };
-
-  const handleStart = () => {
-    // 1) sauvegarde complète (remplace tout)
-    setSettings({
-      bgTable: tableImg,
-      paddle: customPaddleColor,
-      score: maxScore,
-      ball: ballImg,
-    });
-
-    // 2) navigate after saving
-    router.push("/gzone/games/ping-pong/modes/local"); // ou la route correcte
-  };
+  const [showSettingsPopup, setShowSettingsPopup] = useState(false);
   const [showComponent, setShowComponent] = useState(false);
   const [customPaddleColor, setCustomPaddleColor] = useState("red");
   const [tableImg, setTableImg] = useState("/images/table1.webp");
@@ -672,6 +656,31 @@ export default function GameSettings() {
   const { setSettings, updateSettings } = useSettings();
 
   const router = useRouter();
+
+  const handleStart = () => {
+    setSettings({
+      bgTable: tableImg,
+      paddle: customPaddleColor,
+      score: maxScore,
+      ball: ballImg,
+    });
+    setShowSettingsPopup(false);
+  };
+
+  const handleReset = () => {
+    setCustomPaddleColor("red");
+    setTableImg("/images/table1.webp");
+    setBallImg("/images/Balls/ball1.png");
+    setMaxScore("5");
+    
+    // Also reset in context
+    setSettings({
+      bgTable: "/images/table1.webp",
+      paddle: "red",
+      score: "5",
+      ball: "/images/Balls/ball1.png",
+    });
+  };
 
   // Enhanced data with names
   const Pad: PadColor[] = [
@@ -715,138 +724,204 @@ export default function GameSettings() {
   ];
 
   return (
-     <div className="h-screen flex items-center min-w-[200px] w-full overflow-x-auto">
-        <Sidebar />
-        <Navbar />
-        <main
-          className="flex flex-row items-center justify-center relative overflow-x-hidden
-                            xl:pl-20 2xl:pl-24 w-full
-                            h-[calc(100%-130px)]
-                            xl:h-[calc(100%-75px)]
-                            2xl:h-[calc(100%-85px)]
-                            2xl:mt-[67px] xl:mt-[60px] overflow-y-hidden
-                        "
-        >
-          <div className="flex h-screen w-screen  bg-cover bg-center overflow-auto justify-center">
-      {/* Animated background particles */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120, 119, 198, 0.7),rgba(255,255,255,0.9))]"></div>
-      </div>
-
-      <div className="relative z-10 container mx-auto px-4 py-8 flex items-center justify-center">
-        {/* <div className="bg-black backdrop-blur-5xl rounded-3xl p-8 shadow-2xl border border-white/10"> */}
-        <div className="bg-black/50 backdrop-blur-[5px] rounded-3xl p-8 shadow-2xl border border-white/10">
-
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-white mb-2">
-              Game Settings
-            </h1>
-            <p className="text-white/70">Customize your Pong experience</p>
+    <div className="h-screen flex items-center min-w-[200px] w-full overflow-x-auto">
+      <Sidebar />
+      <Navbar />
+      <main
+        className="flex flex-row items-center justify-center relative overflow-x-hidden
+                  xl:pl-20 2xl:pl-24 w-full
+                  h-[calc(100%-130px)]
+                  xl:h-[calc(100%-75px)]
+                  2xl:h-[calc(100%-85px)]
+                  2xl:mt-[67px] xl:mt-[60px] overflow-y-hidden"
+      >
+        <div className="flex h-screen w-screen bg-cover bg-center overflow-auto justify-center items-center">
+          {/* Animated background */}
+          <div className="fixed inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.7),rgba(255,255,255,0.9))]"></div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            {/* Left Column - Controls */}
-            <div className="xl:col-span-2 space-y-8">
-              {/* Paddle & Ball Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  {/* <div className="flex items-center justify-center gap-4 mb-4">
-                    <NextImage src={PaddleLogo} alt="Paddle logo" className="h-8 w-auto" />
-                    <NextImage src={PaddleColor} alt="Choose Paddle color" className="h-8 w-auto" />
-                  </div> */}
-                  <PadList
-                    pads={Pad}
-                    onSelect={setCustomPaddleColor}
-                    selectedColor={customPaddleColor}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <MaxScoreList
-                    maxScore={ScoreList}
-                    onSelect={setMaxScore}
-                    selectedScore={maxScore}
-                  />
-                </div>
-                <Balls
-                  balls={BallsList}
-                  onSelect={setBallImg}
-                  selectedBall={ballImg}
+          {/* Customize Settings Button */}
+          <button
+            onClick={() => setShowSettingsPopup(true)}
+            className="relative z-10 group bg-gradient-to-r from-[#1CBABA] to-[#FFB700] hover:from-[#FFB700] hover:to-[#1CBABA] text-white font-bold py-6 px-12 rounded-2xl transition-all duration-500 transform hover:scale-110 shadow-2xl"
+          >
+            <div className="flex items-center gap-4">
+              <svg
+                className="w-8 h-8 animate-spin-slow"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
                 />
-                <BgTable
-                  table={Table}
-                  onSelect={setTableImg}
-                  selectedTable={tableImg}
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 />
-              </div>
+              </svg>
+              <span className="text-2xl">Customize Settings</span>
             </div>
+            <div className="absolute inset-0 rounded-2xl bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+          </button>
 
-            {/* Right Column - Preview */}
-            <div className="xl:col-span-1">
-              <div className="sticky top-8">
-                <MiniPong
-                  paddleColor={customPaddleColor}
-                  tableUrl={tableImg}
-                  ballUrl={ballImg}
-                />
+          {/* Settings Popup Modal */}
+          {showSettingsPopup && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn"
+              onClick={() => setShowSettingsPopup(false)}
+            >
+              <div
+                className="relative w-full max-w-7xl max-h-[90vh] bg-black/50 backdrop-blur-2xl rounded-3xl shadow-2xl border-2 border-white/30 overflow-hidden animate-scaleIn"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Close Button */}
+                <button
+                  onClick={() => setShowSettingsPopup(false)}
+                  className="absolute top-4 right-4 z-50 bg-red-600/90 hover:bg-red-700 text-white rounded-full w-12 h-12 flex items-center justify-center text-2xl font-bold transition-all duration-300 shadow-lg hover:scale-110 hover:rotate-90"
+                  aria-label="Close"
+                >
+                  ×
+                </button>
 
-                {/* Settings Summary */}
-                <div className="mt-6 p-4 bg-black/40 backdrop-blur-sm rounded-xl border border-white/10">
-                  <h3 className="text-white font-semibold mb-3">
-                    Current Settings
-                  </h3>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between text-white/80">
-                      <span>Paddle Color:</span>
-                      <span
-                        className="capitalize font-bold"
-                        style={{ color: customPaddleColor }}
-                      >
-                        {customPaddleColor}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-white/80">
-                      <span>Max Score:</span>
-                      <span className="font-bold">{maxScore} Points</span>
-                    </div>
-                    <div className="flex justify-between text-white/80">
-                      <span>Table:</span>
-                      <span className="font-bold">
-                        {Table.find((t) => t.imgSrc === tableImg)?.name ||
-                          "Custom"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-white/80">
-                      <span>Ball:</span>
-                      <span className="font-bold">
-                        {BallsList.find((b) => b.ballImg === ballImg)?.name ||
-                          "Custom"}
-                      </span>
-                    </div>
+                {/* Content wrapper with scroll */}
+                <div className="relative overflow-y-auto max-h-[90vh] custom-scrollbar p-6 md:p-8">
+                  {/* Header */}
+                  <div className="text-center mb-6 md:mb-8">
+                    <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                      Game Settings
+                    </h1>
+                    <p className="text-white/70 text-sm md:text-base">
+                      Customize your Pong experience
+                    </p>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="mt-4 flex gap-2">
-                    <button
-                      onClick={handleStart}
-                      className="flex-1 bg-gradient-to-r from-yellow-600 to-pink-500 hover:from-yellow-600 hover:to-violet-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-                    >
-                      Start Game
-                    </button>
-                    <button className="flex-1 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
-                      Reset
-                    </button>
+                  <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 md:gap-8">
+                    {/* Left Column - Controls */}
+                    <div className="xl:col-span-2 space-y-6 md:space-y-8">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                        <div className="space-y-4">
+                          <h3 className="text-white font-semibold text-center mb-2">
+                            Paddle Color
+                          </h3>
+                          <PadList
+                            pads={Pad}
+                            onSelect={setCustomPaddleColor}
+                            selectedColor={customPaddleColor}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <h3 className="text-white font-semibold text-center mb-2">
+                            Max Score
+                          </h3>
+                          <MaxScoreList
+                            maxScore={ScoreList}
+                            onSelect={setMaxScore}
+                            selectedScore={maxScore}
+                          />
+                        </div>
+
+                        <div className="space-y-4">
+                          <h3 className="text-white font-semibold text-center mb-2">
+                            Ball Style
+                          </h3>
+                          <Balls
+                            balls={BallsList}
+                            onSelect={setBallImg}
+                            selectedBall={ballImg}
+                          />
+                        </div>
+
+                        <div className="space-y-4">
+                          <h3 className="text-white font-semibold text-center mb-2">
+                            Table Theme
+                          </h3>
+                          <BgTable
+                            table={Table}
+                            onSelect={setTableImg}
+                            selectedTable={tableImg}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Column - Preview */}
+                    <div className="xl:col-span-1">
+                      <div className="sticky top-8">
+                        <MiniPong
+                          paddleColor={customPaddleColor}
+                          tableUrl={tableImg}
+                          ballUrl={ballImg}
+                        />
+
+                        {/* Settings Summary */}
+                        <div className="mt-6 p-4 bg-black/40 backdrop-blur-sm rounded-xl border border-white/10">
+                          <h3 className="text-white font-semibold mb-3">
+                            Current Settings
+                          </h3>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between text-white/80">
+                              <span>Paddle Color:</span>
+                              <span
+                                className="capitalize font-bold"
+                                style={{ color: customPaddleColor }}
+                              >
+                                {customPaddleColor}
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-white/80">
+                              <span>Max Score:</span>
+                              <span className="font-bold">{maxScore} Points</span>
+                            </div>
+                            <div className="flex justify-between text-white/80">
+                              <span>Table:</span>
+                              <span className="font-bold">
+                                {Table.find((t) => t.imgSrc === tableImg)?.name ||
+                                  "Custom"}
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-white/80">
+                              <span>Ball:</span>
+                              <span className="font-bold">
+                                {BallsList.find((b) => b.ballImg === ballImg)?.name ||
+                                  "Custom"}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Action Buttons */}
+                          <div className="mt-4 flex gap-2">
+                            <button
+                              onClick={handleStart}
+                              className="flex-1 bg-[#1CBABA] hover:bg-[#159999] text-white font-semibold py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                            >
+                              Save
+                            </button>
+                            <button
+                              onClick={handleReset}
+                              className="flex-1 bg-[#FFB700] hover:bg-[#E5A500] text-white font-semibold py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                            >
+                              Reset
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      </main>
     </div>
-    </main>
-</div>
   );
 }
 
