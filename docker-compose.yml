@@ -19,9 +19,8 @@ services:
     container_name: frontend
     networks:
       - monitoring
-    # volumes:
-    #   - ./frontend:/app
-    #   - /app/node_modules
+    expose:
+      - "3000"
     logging:
       driver: json-file
       options:
@@ -35,28 +34,28 @@ services:
   auth-service:
     build: backend/auth-service
     container_name: auth-service
-    ports:
-      - "5001:5001"
+    expose:
+      - "5001"
     networks:
       - monitoring
-    environment:
-      - SECRET_KEY=mysecretkey
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
     restart: unless-stopped
+    env_file:
+      - .env
 
   chat-service:
     build: backend/chat-service
     container_name: chat-service
-    ports:
-      - "5003:5003"
+    expose:
+      - "5003"
     volumes:
       - chat_uploads:/app/uploads
-      - ./backend/chat-service:/app
-      - /app/node_modules
+      # - ./backend/chat-service:/app
+      # - /app/node_modules
     networks:
       - monitoring
     logging:
@@ -69,8 +68,8 @@ services:
   dashboard-service:
     build: backend/dashboard-service
     container_name: dashboard-service
-    ports:
-      - "5002:5002"
+    expose:
+      - "5002"
     networks:
       - monitoring
     logging:
@@ -83,10 +82,10 @@ services:
   db-service:
     build: backend/db-service
     container_name: db-service
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"
     volumes:
-      - ./backend/db-service/src/db:/app/src/db
+      - ./backend/db-service/data:/app/data
     networks:
       - monitoring
     logging:
@@ -99,8 +98,8 @@ services:
   ping-pong-service:
     build: backend/ping-pong-service
     container_name: ping-pong-service
-    ports:
-      - "5500:5500"
+    expose:
+      - "5500"
     networks:
       - monitoring
     logging:
@@ -113,8 +112,8 @@ services:
   parcheesi-service:
     build: backend/parcheesi-service
     container_name: parcheesi-service
-    ports:
-      - "5555:5555"
+    expose:
+      - "5555"
     networks:
       - monitoring
     logging:
@@ -127,25 +126,27 @@ services:
   gateway-service:
     build: backend/gateway-service
     container_name: gateway-service
-    ports:
-      - "5006:5006"
+    expose:
+      - "5006"
     networks:
       - monitoring
-    volumes:
-      - ./backend/gateway-service:/app
-      - /app/node_modules
+    # volumes:
+      # - ./backend/gateway-service:/app
+      # - /app/node_modules
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
     restart: unless-stopped
+    env_file:
+      - .env
 
   user-service:
     build: backend/User-Service
     container_name: user-service
-    ports:
-      - "5004:5004"
+    expose:
+      - "5004"
     volumes:
       - user_profiles:/app/profilesImages
     networks:
@@ -186,8 +187,6 @@ services:
       context: ./prometheus_conf
       dockerfile: Dockerfile
     container_name: prometheus
-    ports:
-      - "9090:9090"
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--web.external-url=/prometheus"
@@ -206,14 +205,8 @@ services:
     container_name: grafana
     depends_on:
       - prometheus
-    ports:
-      - "4000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_SERVER_ROOT_URL=https://localhost/grafana/
-      - GF_SERVER_SERVE_FROM_SUB_PATH=true
-      - GF_METRICS_ENABLED=true
+    env_file:
+      - .env
     networks:
       - monitoring
     volumes:
@@ -248,88 +241,50 @@ services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
     container_name: elasticsearch
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-      - bootstrap.memory_lock=false
+    env_file:
+      - .env
     ulimits:
       nofile:
         soft: 65536
         hard: 65536
     mem_limit: 1g
     mem_reservation: 512m
-    ports:
-      - "9200:9200"
-      - "9300:9300"
+    expose:
+      - "9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
     networks:
       - monitoring
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
     restart: unless-stopped
 
   kibana:
     image: docker.elastic.co/kibana/kibana:8.15.0
     container_name: kibana
     depends_on:
-      elasticsearch:
-        condition: service_healthy
-    environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - SERVER_HOST=0.0.0.0
-      - SERVER_NAME=kibana
-      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=a7a6311933d3503b89bc2dbc36572c33a6c10925682e591bffcab6911c06786d
-      - XPACK_REPORTING_ENCRYPTIONKEY=a7a6311933d3503b89bc2dbc36572c33a6c10925682e591bffcab6911c06786d
-      - XPACK_SECURITY_ENCRYPTIONKEY=a7a6311933d3503b89bc2dbc36572c33a6c10925682e591bffcab6911c06786d
-      - TELEMETRY_ENABLED=false
-      - LOGGING_VERBOSE=false
-      - NODE_OPTIONS=--max-old-space-size=768
-      - SERVER_PUBLICBASEURL=https://localhost/kibana
-      - SERVER_BASEPATH=/kibana
-      - SERVER_REWRITEBASEPATH=true
-    ports:
-      - "5601:5601"
+      - elasticsearch
+    env_file:
+      - .env
     networks:
       - monitoring
     mem_limit: 1536m
     mem_reservation: 768m
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 180s
-    restart: unless-stopped
 
+    restart: unless-stopped
 
   # Logstash
   logstash:
     image: docker.elastic.co/logstash/logstash:8.15.0
     container_name: logstash
     depends_on:
-      elasticsearch:
-        condition: service_healthy
-    ports:
-      - "5044:5044"
-      - "9600:9600"
+      - elasticsearch
+
     volumes:
       - ./logstash/pipeline:/usr/share/logstash/pipeline
     networks:
       - monitoring
-    environment:
-      - "LS_JAVA_OPTS=-Xms512m -Xmx512m"
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9600/_node/stats || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
+    env_file:
+      - .env
+
     restart: unless-stopped
 
   filebeat:
@@ -342,10 +297,12 @@ services:
       - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - filebeat_data:/usr/share/filebeat/data
     depends_on:
-      logstash:
-        condition: service_healthy
+      - logstash
+
     environment:
       - strict.perms=false
+    env_file:
+      - .env
     command: filebeat -e -c /usr/share/filebeat/filebeat.yml --strict.perms=false
     networks:
       - monitoring

@@ -42,7 +42,7 @@ export function SocketProvider({ children}: { children: ReactNode }) {
     return;
   }
     if (!allowedNamespaces.includes(currentNamespace)) {
-      alert(`[SocketProvider] Invalid namespace: ${currentNamespace}`);
+      // alert(`[SocketProvider] Invalid namespace: ${currentNamespace}`);
       return;
     }
 

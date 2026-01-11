@@ -4,7 +4,7 @@ import path from "path";
 import Database from "better-sqlite3";
 import type { Database as DBType } from "better-sqlite3";
 
-const dbPath = path.resolve(__dirname, "dataBase.db");
+const dbPath = path.resolve(__dirname, "../../data/dataBase.db");
 const schemaPath = path.resolve(__dirname, "schema.sql");
 
 function initDB(): DBType {

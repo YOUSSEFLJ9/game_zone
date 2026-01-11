@@ -87,13 +87,13 @@ function checkSizeLimit(
     ? parseInt(request.headers["content-length"])
     : 0;
 
-      console.log("==================> Content-Length:", contentLength, MAX_AUDIO_SIZE_IN_BYTES, MAX_FILE_SIZE_IN_BYTES, "  " ,getFileType(request.headers["content-type"]) , " ", data.mimetype);
+      // console.log("==================> Content-Length:", contentLength, MAX_AUDIO_SIZE_IN_BYTES, MAX_FILE_SIZE_IN_BYTES, "  " ,getFileType(request.headers["content-type"]) , " ", data.mimetype);
   if (
     contentLength > MAX_FILE_SIZE_IN_BYTES ||
     (getFileType(data.mimetype) === "audio" &&
       contentLength > MAX_AUDIO_SIZE_IN_BYTES)
   ) {
-    console.error("File size exceeds limit:", contentLength);
+    // console.error("File size exceeds limit:", contentLength);
     reply.status(400).send({
       error: "ko",
       message: `File size exceeds the limit of ${
@@ -127,26 +127,7 @@ async function checkFileTruncated(reply: FastifyReply , data: any, filePath: str
 // insert the message into the database
 async function insertIntoDatabase(from: string, to: string, data: any, filename: string, fileUrl: string, thumbnailPath: string | null) {
   const timeSend = getTime();
-  // Save file metadata to the database
-  // const stmt = db.prepare(`
-  //   INSERT INTO messages (sender_id, receiver_id, message,type, url, file_name, thumbnail_url, timestamp)
-  //   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  // `);
 
-  // const result = stmt.run(
-  //   from, // sender_id
-  //   to, // receiver_id
-  //   getFileType(data.mimetype),
-  //   getFileType(data.mimetype), // type
-  //   fileUrl, // url
-  //   filename, // file_name
-  //   thumbnailPath,
-  //   timeSend, // timestamp
-  // );
-
-  // // get the last inserted id
-  // const id = result.lastInsertRowid;
-  
   const response = await fetch(ApidataBase.addFileMsg, {
     method: 'POST',
     headers: {
@@ -169,7 +150,7 @@ async function insertIntoDatabase(from: string, to: string, data: any, filename:
 
   const responseData = await response.json();
   const id = responseData.messageId;
-  console.log("File metadata saved to database with ID:", id);
+  // console.log("File metadata saved to database with ID:", id);
 
   // send the message via socket.io
    const messageData = {
@@ -194,31 +175,13 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
     return; // If the request is not multipart, exit the function
   }
 
-
-  // uncomment this when we merge with the authentication system
-  // const user = request.user;
- 
   
   // extract the from and to ids from params
   const {from, to} = request.params as { from: string, to: string };
-  console.log(`#######################################File upload request from user ${from} to contact ${to}`);
+  // console.log(`#######################################File upload request from user ${from} to contact ${to}`);
 
-    // Validate from and to fields
-    // if (!from || !to) {
-    //   return reply.status(400).send({
-    //     status: "error",
-    //     message: "Invalid request. Please provide from and to fields.",
-    //   });
-    // }
-    
-    // if (from === to) {
-    //   return reply.status(400).send({
-    //     status: "error",
-    //     message: "You cannot send a file to yourself.",
-    //   });
-    // }
     if (!checkIds(reply, from, to, "You cannot send a file to yourself.")){
-      console.log("here 2");
+      // console.log("here 2");
       return; // If checkIds returns false, exit the function
     }
 
@@ -228,13 +191,13 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
 
     // check userif exist to send 
      if (!(await checkUserExists(reply, to))) {
-        console.log("here 3");
+        // console.log("here 3");
           return; // If the user does not exist, exit the function
      }
 
     // check friendship between from and to
      if (!(await checkFriendship(reply, from, to, "You can only send messages to friends.", true))) {
-        console.log("here 4");
+        // console.log("here 4");
           return; // If the users are not friends, exit the function
     }
 
@@ -248,13 +211,13 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
     return; // If no file is uploaded, exit the function
   }
 
-  console.log("Checking file size limit...");
+  // console.log("Checking file size limit...");
     if (!checkSizeLimit(request, reply, data)) {
       data.file.resume(); // Consume the stream to prevent hanging
       return reply; // If size limit is exceeded, exit the function
     }
 
-  console.log("mimetype:", data.mimetype);
+  // console.log("mimetype:", data.mimetype);
   // Check if the file type is allowed
   if (!isAllowedMimeType(reply, data.mimetype)) {
     return; // If the mimetype is not allowed, exit the function
@@ -285,7 +248,7 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
     // check if is pdf
     let thumbnailPath: string | null = null;
     if(isPdf(data.mimetype)) {
-      console.log("File is a PDF, converting to images...");
+      // console.log("File is a PDF, converting to images...");
       thumbnailPath = await ConvertFirstPageToImage(filePath);
       if (thumbnailPath) {
         // thumbnailPath = `${request.protocol}://localhost:5006/api/chat/uploads/${thumbnailPath}`;
@@ -316,7 +279,7 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
     });
 
   } catch (err) {
-    console.error("Failed to save file:", err);
+    // console.error("Failed to save file:", err);
     return reply.status(400).send({
       status: "error",
       message: "Could not save the file.",
@@ -326,14 +289,14 @@ export async function uploadFile(request: FastifyRequest, reply: FastifyReply) {
 
 // function to get a file from uploads directory
 export async function getFile(request: FastifyRequest, reply: FastifyReply) {
-  console.log(" mara min hona Received request to get file:", request.params);
+  // console.log(" mara min hona Received request to get file:", request.params);
   try {
     
-    // Require logged-in user (add real auth check here)
-    const user = request.user;
+    // // Require logged-in user (add real auth check here)
+    // const user = request.user;
     // if (!user) {
-      //     return reply.status(403).send({ error: 'Unauthorized' , message: 'You must be logged in to access this resource.' });
-      // }
+    //     return reply.status(403).send({ error: 'Unauthorized' , message: 'You must be logged in to access this resource.' });
+    // }
       
     const filename = (request.params as { '*': string })['*'];
     if (!filename) {
@@ -362,7 +325,7 @@ export async function getFile(request: FastifyRequest, reply: FastifyReply) {
 
     return reply.send(fs.createReadStream(filePath));
   } catch (error) {
-    console.error("Error retrieving file:", error);
+    // console.error("Error retrieving file:", error);
     return reply
       .status(400)
       .send({ status: "error", message: "something go wrong while geting the file!" });
@@ -372,7 +335,7 @@ export async function getFile(request: FastifyRequest, reply: FastifyReply) {
 // Function to convert PDF to images
 async function ConvertFirstPageToImage(pdfPath: string): Promise<string | null> {
 
-  console.log("Converting PDF to images...--------------------------->>>>");
+  // console.log("Converting PDF to images...--------------------------->>>>");
   const outputDir = createUploadDir();
 
   const options = {
@@ -387,7 +350,7 @@ async function ConvertFirstPageToImage(pdfPath: string): Promise<string | null> 
   try {
     const converter = fromPath(pdfPath, options);
     const result = await converter(1, { responseType: "image" });
-    console.log("Image saved at:", result.path); // ✅ result.path is the file path
+    // console.log("Image saved at:", result.path); //  result.path is the file path
     return result.name ?? null;
   } catch (error) {
     console.error("Failed to convert PDF to image:", error);
