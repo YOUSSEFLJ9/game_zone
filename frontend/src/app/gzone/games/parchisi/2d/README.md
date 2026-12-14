@@ -58,3 +58,13 @@ switches to it and the game runs entirely in the browser. Set
 the page playable on a static preview such as Vercel. Guests can open this
 page without signing in (see `GUEST_PATHS` in `src/context/AuthUserContext.tsx`).
 Keep `lib/engine/` in sync when the service's rules change.
+
+## Vercel
+
+Vercel only hosts the frontend. `vercel.json` at the repository root builds
+`frontend/` with the Next.js builder (so it works even though the Vercel
+project builds from the repository root), sends `/` to this page, and
+`frontend/.npmrc` lets npm install the frontend's dependencies there. On any
+`*.vercel.app` address the page uses the in-browser engine straight away.
+Sign-in, chat and the other games need the backend services, so they don't
+work on Vercel.

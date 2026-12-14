@@ -84,9 +84,10 @@ type GameSocket = Socket | OfflineSocket;
 const SERVER_WAIT_MS = 4000;
 
 function socketFor(): GameSocket {
-  // NEXT_PUBLIC_PARCHISI_ENGINE=browser skips the server entirely (useful for
-  // static previews such as Vercel, where the service isn't hosted).
+  // NEXT_PUBLIC_PARCHISI_ENGINE=browser skips the server entirely.
   if (process.env.NEXT_PUBLIC_PARCHISI_ENGINE === "browser") return new OfflineSocket();
+  // Vercel only hosts the frontend, so there is never a game server there.
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app")) return new OfflineSocket();
   // In production the app reaches the service through nginx and the gateway,
   // like the 3D game does. For local development set
   // NEXT_PUBLIC_PARCHISI_SOCKET_URL (for example http://localhost:5555).
