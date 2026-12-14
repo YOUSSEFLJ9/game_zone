@@ -1,8 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "npm install --legacy-peer-deps",
-  "redirects": [
-    { "source": "/", "destination": "/gzone/games/parchisi/2d", "permanent": false }
-  ]
+  "installCommand": "npm install --legacy-peer-deps"
 }

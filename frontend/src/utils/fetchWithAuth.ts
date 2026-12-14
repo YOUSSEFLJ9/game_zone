@@ -1,3 +1,5 @@
+import { onGuestPage } from './guestPaths';
+
 /**
  * Fetch wrapper that automatically handles token refresh on 401 errors
  */
@@ -26,7 +28,7 @@ export async function fetchWithAuth(url: string, options: RequestInit = {}): Pro
       // Redirect to login page but avoid infinite loops and unnecessary redirects
       // only redirect if im in a gzone route  to avoid the pages of login/register/verify all the gzone pages start with /gzone
       
-      if (window.location.pathname.startsWith('/gzone')) {
+      if (window.location.pathname.startsWith('/gzone') && !onGuestPage()) {
         window.location.href = '/login';
       }
       throw new Error('Session expired. Please login again.');

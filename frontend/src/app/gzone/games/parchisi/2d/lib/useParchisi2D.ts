@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { isDemoMode } from "@/utils/demoMode";
 import { OfflineSocket } from "./engine/offlineSocket";
 import { colorsForPlayers, progress, type PiecePos, type PlayerColor } from "./boardGeometry";
 
@@ -87,7 +88,7 @@ function socketFor(): GameSocket {
   // NEXT_PUBLIC_PARCHISI_ENGINE=browser skips the server entirely.
   if (process.env.NEXT_PUBLIC_PARCHISI_ENGINE === "browser") return new OfflineSocket();
   // Vercel only hosts the frontend, so there is never a game server there.
-  if (typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app")) return new OfflineSocket();
+  if (isDemoMode()) return new OfflineSocket();
   // In production the app reaches the service through nginx and the gateway,
   // like the 3D game does. For local development set
   // NEXT_PUBLIC_PARCHISI_SOCKET_URL (for example http://localhost:5555).

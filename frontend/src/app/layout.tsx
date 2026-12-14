@@ -11,6 +11,7 @@ import { InviteProvider } from "./gzone/games/ping-pong/context/InviteContext";
 import { UserEmailProvider } from '@/context/UserEmailContext';
 import Notifications from './gzone/games/ping-pong/components/Notifications';
 import { Toaster } from "react-hot-toast";
+import DemoBadge from '@/components/demo/DemoMode';
 
 const BG_URL = 'https://images6.alphacoders.com/134/1344450.jpeg';
 
@@ -32,6 +33,7 @@ export default function RootLayout({
       >
         {/* auth provider lets make sure that user is authenticated */}
         <Toaster position="top-right" />
+        <DemoBadge />
         <UserEmailProvider>
             <LoggedUserNameProvider>
 
