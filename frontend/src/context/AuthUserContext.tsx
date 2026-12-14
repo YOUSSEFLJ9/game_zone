@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { fetchUser } from "@/app/(auth)/login/page";
+import { fetchUser } from "@/utils/fetchUser";
 import { useLoggedUserName } from "@/context/LoggedUserNameContext";
 import { useLoggedUserId } from "@/context/UserIdContext";
 import { useSelectedUserName } from "@/context/SelectedUserNameContext";

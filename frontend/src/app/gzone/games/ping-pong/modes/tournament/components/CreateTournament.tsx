@@ -11,8 +11,8 @@ import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
 import { useTreeTournament } from "../context/TreeTournamentContext";
 import { Player, Match, TreeTournament } from "../context/TreeTournamentContext";
-import { getNameAndAvatarFromId } from "../[tournamentID]/page";
-import { makePlayersFromIds } from "../[tournamentID]/page";
+import { getNameAndAvatarFromId } from "../[tournamentID]/players";
+import { makePlayersFromIds } from "../[tournamentID]/players";
 
 export default function CreateTournament() {
     const { tournamentTree, initializeTournament, JoinTournament, resetTournament } = useTreeTournament();

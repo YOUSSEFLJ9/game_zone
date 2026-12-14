@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowGraphConsoleLogBlock } from "@babylonjs/core";
-import {fetchUser} from "@/app/(auth)/login/page"
+import { fetchUser } from "@/utils/fetchUser";
 import { HOST } from "@/utils/Hostname";
 
 export default function SignupPage() {

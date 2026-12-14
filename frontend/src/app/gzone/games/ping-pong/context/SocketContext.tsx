@@ -3,7 +3,7 @@ import { useLoggedUserName } from "@/context/LoggedUserNameContext";
 import { useLoggedUserId } from "@/context/UserIdContext";
 import { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
-import { fetchUser } from "@/app/(auth)/login/page";
+import { fetchUser } from "@/utils/fetchUser";
 import { useRouter } from "next/navigation";
 import { fetchMakePlayerOnline } from "@/app/lib/apiDashboard";
 import { fetchWithAuth } from "@/utils/fetchWithAuth";

@@ -12,28 +12,8 @@ import { useSelectedUserId } from "@/context/SelectedUserId";
 import { useUserEmail } from "@/context/UserEmailContext";
 import { fetchWithAuth } from "@/utils/fetchWithAuth";
 import { HOST } from "@/utils/Hostname";
+import { fetchUser } from "@/utils/fetchUser";
 
-
-
-export async function fetchUser() {
-  
-	try {
-		let response = await fetchWithAuth('/api/auth/session', {
-		});
-		if (response.ok) {
-			const data = await response.json();
-			return data;
-		}
-     else {
-			console.log('Failed to fetch user:', response.statusText);
-			return null;
-		}
-    
-	} catch (error) {
-		console.log('Error fetching user:', error);
-		return null;
-	}
-}
 
 
 export default function LoginPage() {

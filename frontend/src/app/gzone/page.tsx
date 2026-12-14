@@ -16,7 +16,7 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/solid';
 import { SelectGame } from "@/components/dashboardComponents/History";
 import Cookies from 'js-cookie';
 import { SelectedChoiceFriends } from "@/components/dashboardComponents/Friends";
-import { fetchUser } from "../(auth)/login/page";
+import { fetchUser } from "@/utils/fetchUser";
 import { useRouter } from "next/navigation";
 import Statistics from "@/components/dashboardComponents/Statistics";
 import { useSelectedUserId } from "@/context/SelectedUserId";
