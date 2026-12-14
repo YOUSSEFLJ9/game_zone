@@ -1,0 +1,149 @@
+.screen {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(28, 186, 186, 0.35), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.35), transparent 50%),
+    linear-gradient(160deg, #0b1026 0%, #141a3d 55%, #0b1026 100%);
+}
+
+.board {
+  box-shadow:
+    0 0 0 6px #fff,
+    0 0 0 10px rgba(28, 186, 186, 0.9),
+    0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.token {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition:
+    left 170ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    top 170ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    width 200ms ease,
+    height 200ms ease;
+  z-index: 2;
+}
+
+.tokenBody {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.25),
+    0 6px 10px rgba(0, 0, 0, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tokenBody::after {
+  content: "";
+  width: 38%;
+  height: 38%;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.movable .tokenBody {
+  animation: hop 0.75s ease-in-out infinite;
+}
+
+.movable::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  animation: ring 1s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18%); }
+}
+
+@keyframes ring {
+  0% { opacity: 0.9; transform: scale(0.7); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+.die {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #e9ecf5);
+  box-shadow:
+    0 4px 0 #b9bfd3,
+    0 8px 14px rgba(0, 0, 0, 0.35);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 7px;
+}
+
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #1f2346;
+  place-self: center;
+}
+
+.rolling {
+  animation: tumble 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes tumble {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  30% { transform: translateY(-26px) rotate(200deg) scale(1.1); }
+  60% { transform: translateY(0) rotate(330deg) scale(0.95); }
+  80% { transform: translateY(-6px) rotate(355deg) scale(1.02); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+.rollButton {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+}
+
+.flash {
+  animation: pop 1.3s ease-out forwards;
+}
+
+@keyframes pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+}
+
+.activePanel {
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+.confetti {
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}

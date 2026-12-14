@@ -385,7 +385,13 @@ export default async function socketManager(io: Server) {
         socket.emit("error", { message: "Not your turn" });
         return;
       }
-      await room.handleRollDice();
+      try {
+        await room.handleRollDice();
+      } catch (err) {
+        // The room can be destroyed (player left) while a move is still animating.
+        console.log(chalk.red(`Local roll aborted for game ${data.gameId}: ${(err as Error).message}`));
+        return;
+      }
       if (room.gameOver) {
           room.broadcast("gameOver", {
               winner: room.currentPlayer.userName,
@@ -412,7 +418,13 @@ export default async function socketManager(io: Server) {
         socket.emit("error", { message: "Not your turn" });
         return;
       }
-      await room.handleMovePiece(data.sphere_id, data.sphere_type, data.choice);
+      try {
+        await room.handleMovePiece(data.sphere_id, data.sphere_type, data.choice);
+      } catch (err) {
+        // Same as above: never let a left game take the whole service down.
+        console.log(chalk.red(`Local move aborted for game ${data.gameId}: ${(err as Error).message}`));
+        return;
+      }
        
       if (room.gameOver) {
         console.log("game over detected in moveRequest");

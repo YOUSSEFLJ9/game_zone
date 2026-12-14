@@ -76,6 +76,15 @@ export default function HomePage() {
   const gameModes = [
     {
       id: 0,
+      label: "2D Classic",
+      description: "Bright 2D board for phones, play friends or the computer",
+      pageLink: "/gzone/games/parchisi/2d",
+      className:
+      "bg-gradient-to-br from-[#1f2346] via-[#2b2f6b] to-[#0e6f6f]",
+        disable : false
+    },
+    {
+      id: 1,
       label: "Local Multiplayer",
       description: "Play with friends on the same device",
       pageLink: "/gzone/games/parchisi/local",
@@ -84,7 +93,7 @@ export default function HomePage() {
         disable : false
     },
     {
-      id: 1,
+      id: 2,
       label: "Online Multiplayer",
       description: "Play with players around the world",
       pageLink: "/gzone/games/parchisi/online",
@@ -94,7 +103,7 @@ export default function HomePage() {
       disable: false
       },
     {
-      id: 2,
+      id: 3,
       label: "AI",
       description: "Challenge computer opponents",
       pageLink: "/gzone/games/parchisi/ai",
@@ -103,7 +112,7 @@ export default function HomePage() {
        disable: true 
       },
     {
-      id: 3,
+      id: 4,
       label: "Tournament",
       description: "Compete in a series of matches",
       pageLink: "/gzone/games/parchisi/tournament",
@@ -141,7 +150,7 @@ export default function HomePage() {
   </div>
     <div
       className="bg-gray-800/40 backdrop-blur-md p-6 shadow-xl border border-white/20 p-6 w-[90%] md:w-[70%] h-[80%] flex flex-col items-center gap-2 justify-center 
-                    sm:grid sm:grid-cols-2 sm:grid-rows-2 sm:place-items-center rounded-2xl"
+                    sm:grid sm:grid-cols-2 sm:auto-rows-fr sm:place-items-center rounded-2xl overflow-y-auto"
     >
       {gameModes.map(({ id, label, className, pageLink }) => (
         <Box
