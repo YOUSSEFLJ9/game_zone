@@ -7,7 +7,12 @@ import { useLoggedUserName } from "@/context/LoggedUserNameContext";
 import { useLoggedUserId } from "@/context/UserIdContext";
 import { useSelectedUserName } from "@/context/SelectedUserNameContext";
 import { useSelectedUserId } from "@/context/SelectedUserId";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+
+// Pages that work without an account. The 2D Parcheesi game can run its rules
+// in the browser, so guests (and static previews with no backend, such as
+// Vercel) can open it without being sent to the login page.
+const GUEST_PATHS = ["/gzone/games/parchisi/2d"];
 
 interface AuthUserContextType {
   selectedUserId: number | null;
@@ -25,6 +30,7 @@ export const AuthUserProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const { setLoggedUserId } = useLoggedUserId();
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    const pathname = usePathname();
 
   useEffect(() => {
     async function checkAuth() {
@@ -35,7 +41,7 @@ export const AuthUserProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setSelectedUserName(null);
         setLoggedUserName(null);
         setLoggedUserId(0);
-        router.push("/login");
+        if (!GUEST_PATHS.some((p) => pathname?.startsWith(p))) router.push("/login");
       }else if (user && user.twoFARequired && !user.userName) {
         router.push("/twofa-verify");
       }else { 

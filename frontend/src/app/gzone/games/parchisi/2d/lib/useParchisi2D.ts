@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { OfflineSocket } from "./engine/offlineSocket";
 import { colorsForPlayers, progress, type PiecePos, type PlayerColor } from "./boardGeometry";
 
 export type SeatKind = "human" | "bot";
@@ -77,7 +78,15 @@ function positionFrom(data: MoveData & { toStartPosition?: boolean }): PiecePos 
   return { kind: "base" };
 }
 
-function socketFor(): Socket {
+type GameSocket = Socket | OfflineSocket;
+
+/** How long to wait for the game server before playing in the browser. */
+const SERVER_WAIT_MS = 4000;
+
+function socketFor(): GameSocket {
+  // NEXT_PUBLIC_PARCHISI_ENGINE=browser skips the server entirely (useful for
+  // static previews such as Vercel, where the service isn't hosted).
+  if (process.env.NEXT_PUBLIC_PARCHISI_ENGINE === "browser") return new OfflineSocket();
   // In production the app reaches the service through nginx and the gateway,
   // like the 3D game does. For local development set
   // NEXT_PUBLIC_PARCHISI_SOCKET_URL (for example http://localhost:5555).
@@ -106,7 +115,7 @@ export function useParchisi2D(seats: Seat[] | null) {
   }));
   const [queueIdle, setQueueIdle] = useState(true);
 
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<GameSocket | null>(null);
   const gameIdRef = useRef<string | null>(null);
   const queue = useRef<ServerEvent[]>([]);
   const running = useRef(false);
@@ -227,33 +236,55 @@ export function useParchisi2D(seats: Seat[] | null) {
       message: null,
     });
 
-    const socket = socketFor();
-    socketRef.current = socket;
-
-    socket.on("connect", () => {
-      socket.emit("createGame", { playersnumber: seats.length });
-    });
-    socket.on("connect_error", () => {
-      setState((s) => (s.phase === "connecting" ? { ...s, message: "Can't reach the game server yet…" } : s));
-    });
-    socket.on("gameStarted", (data: { gameId: string }) => {
-      gameIdRef.current = data.gameId;
-      setState((s) => ({ ...s, phase: "starting", message: null }));
-      socket.emit("readyToPlayX", { gameId: data.gameId });
-    });
     const forward = (name: ServerEvent["name"]) => (data: unknown) => enqueue({ name, data } as ServerEvent);
-    (["setPlayerTurn", "rollDices", "move", "jump", "moveAble", "gameOver"] as const).forEach((n) =>
-      socket.on(n, forward(n))
-    );
-    socket.on("error", (data: { message?: string }) => {
-      setState((s) => ({ ...s, message: data?.message ?? "Server error" }));
-    });
-    socket.on("lobbyClosed", () => setState((s) => ({ ...s, phase: "error", message: "The game was closed." })));
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    let started = false;
+
+    const wire = (socket: GameSocket) => {
+      socketRef.current = socket;
+      socket.on("connect", () => {
+        socket.emit("createGame", { playersnumber: seats.length });
+      });
+      socket.on("connect_error", () => {
+        // No game server here (for example a static preview): run the same
+        // rules in the browser instead of waiting forever.
+        if (!started) playInBrowser();
+      });
+      socket.on("gameStarted", (data: { gameId: string }) => {
+        started = true;
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        gameIdRef.current = data.gameId;
+        setState((s) => ({ ...s, phase: "starting", message: null }));
+        socket.emit("readyToPlayX", { gameId: data.gameId });
+      });
+      (["setPlayerTurn", "rollDices", "move", "jump", "moveAble", "gameOver"] as const).forEach((n) =>
+        socket.on(n, forward(n))
+      );
+      socket.on("error", (data: { message?: string }) => {
+        setState((s) => ({ ...s, message: data?.message ?? "Server error" }));
+      });
+      socket.on("lobbyClosed", () => setState((s) => ({ ...s, phase: "error", message: "The game was closed." })));
+    };
+
+    const playInBrowser = () => {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      const old = socketRef.current;
+      if (old instanceof OfflineSocket) return;
+      old?.removeAllListeners();
+      old?.disconnect();
+      wire(new OfflineSocket());
+    };
+
+    const first = socketFor();
+    wire(first);
+    if (!(first instanceof OfflineSocket)) fallbackTimer = setTimeout(() => !started && playInBrowser(), SERVER_WAIT_MS);
 
     return () => {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       clearStuckTimer();
-      socket.removeAllListeners();
-      socket.disconnect();
+      const socket = socketRef.current;
+      socket?.removeAllListeners();
+      socket?.disconnect();
       socketRef.current = null;
       gameIdRef.current = null;
     };

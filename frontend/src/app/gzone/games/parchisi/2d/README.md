@@ -38,3 +38,23 @@ cd frontend && NEXT_PUBLIC_PARCHISI_SOCKET_URL=http://localhost:5555 npm run dev
 ```
 
 The `/gzone` pages still need a signed-in session from the auth service.
+
+## Screen sizes
+
+The board is the largest square that fits the screen. On tall screens
+(phones, upright tablets) the player panels sit above and below it; on wide
+screens (desktop, sideways tablets and phones) they sit beside it. See
+`.game` and `.arena` in `components/parchisi2d.module.css`.
+
+## Playing without the game server
+
+`lib/engine/` is a copy of the local-game code from
+`backend/parcheesi-service/src` (board, rules and local room), with only
+imports and logging changed. `lib/engine/offlineSocket.ts` answers the same
+socket events as the service's `/games/parchisi/local` namespace. If the
+service can't be reached within 4 seconds, or the connection fails, the page
+switches to it and the game runs entirely in the browser. Set
+`NEXT_PUBLIC_PARCHISI_ENGINE=browser` to skip the server. This is what makes
+the page playable on a static preview such as Vercel. Guests can open this
+page without signing in (see `GUEST_PATHS` in `src/context/AuthUserContext.tsx`).
+Keep `lib/engine/` in sync when the service's rules change.

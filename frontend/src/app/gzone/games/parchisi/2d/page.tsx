@@ -139,8 +139,8 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
   else if (turnSeat) hint = `${turnSeat.name === "You" ? "You are" : `${turnSeat.name} is`} playing…`;
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-md flex-col gap-2 px-3 pb-3 pt-2">
-      <header className="flex items-center gap-2">
+    <div className={`flex min-h-full w-full flex-col items-center gap-2 px-3 pb-3 pt-2 ${styles.game}`}>
+      <header className="flex w-full max-w-md items-center gap-2">
         <button
           type="button"
           onClick={onExit}
@@ -155,30 +155,30 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
         <div className="h-9 w-9" />
       </header>
 
-      <div className="flex gap-2">
-        {panel("YELLOW", "left")}
-        {panel("GREEN", "right")}
-      </div>
+      {/* Grid areas: panels above and below the board when the screen is tall,
+          beside it when the screen is wide (see .arena in the CSS module). */}
+      <div className={styles.arena}>
+        <div className={styles.seatYellow}>{panel("YELLOW", "left")}</div>
+        <div className={styles.seatGreen}>{panel("GREEN", "right")}</div>
 
-      <div className="relative px-1 py-2">
-        <Board2D
-          colors={colors}
-          pieces={state.pieces}
-          movables={state.movables}
-          canPick={!!canPick}
-          onPick={move}
-          flash={state.flash}
-        />
-        {(state.phase === "connecting" || state.phase === "starting" || state.phase === "error") && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-[#0b1026]/55 backdrop-blur-[2px]">
-            <div className="rounded-2xl bg-white px-5 py-3 text-center text-sm font-bold text-[#141a3d] shadow-xl">{hint}</div>
-          </div>
-        )}
-      </div>
+        <div className={`relative ${styles.boardSlot}`}>
+          <Board2D
+            colors={colors}
+            pieces={state.pieces}
+            movables={state.movables}
+            canPick={!!canPick}
+            onPick={move}
+            flash={state.flash}
+          />
+          {(state.phase === "connecting" || state.phase === "starting" || state.phase === "error") && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-[#0b1026]/55 backdrop-blur-[2px]">
+              <div className="rounded-2xl bg-white px-5 py-3 text-center text-sm font-bold text-[#141a3d] shadow-xl">{hint}</div>
+            </div>
+          )}
+        </div>
 
-      <div className="flex gap-2">
-        {panel("BLUE", "left")}
-        {panel("RED", "right")}
+        <div className={styles.seatBlue}>{panel("BLUE", "left")}</div>
+        <div className={styles.seatRed}>{panel("RED", "right")}</div>
       </div>
 
       <div className="mt-1 min-h-[1.5rem] text-center text-sm font-semibold text-white/80" data-testid="hint">

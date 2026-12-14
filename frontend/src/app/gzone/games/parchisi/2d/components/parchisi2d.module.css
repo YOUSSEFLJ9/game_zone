@@ -147,3 +147,70 @@
 @keyframes fall {
   to { transform: translateY(110vh) rotate(720deg); }
 }
+
+/* ---------- Responsive game layout ----------
+   --board is the board's side length. It is the largest square that fits
+   the screen next to the header, the player panels and the hint line. */
+.game {
+  --panel-w: 0px;
+  --board: max(15rem, min(calc(100vw - 2rem), calc(100dvh - 17rem), 46rem));
+}
+
+/* Tall screens (phones, tablets held upright): panels above and below. */
+.arena {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "yellow green"
+    "board board"
+    "blue red";
+  gap: 0.5rem;
+  width: var(--board);
+  margin: auto 0;
+}
+
+.boardSlot {
+  grid-area: board;
+  width: var(--board);
+  padding: 0.5rem 0;
+}
+
+.seatYellow,
+.seatGreen,
+.seatBlue,
+.seatRed {
+  display: flex;
+  min-width: 0;
+}
+.seatYellow { grid-area: yellow; }
+.seatGreen { grid-area: green; }
+.seatBlue { grid-area: blue; }
+.seatRed { grid-area: red; }
+
+/* Wide screens (desktop, tablets and phones held sideways): panels beside the
+   board, each colour on the side of its own corner. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .game {
+    --panel-w: clamp(12rem, 20vw, 16rem);
+    --board: max(14rem, min(calc(100dvh - 7.5rem), calc(100vw - 2 * var(--panel-w) - 3rem), 52rem));
+  }
+
+  .arena {
+    grid-template-columns: var(--panel-w) var(--board) var(--panel-w);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "yellow board green"
+      "blue board red";
+    column-gap: 1rem;
+    width: auto;
+  }
+
+  .boardSlot {
+    padding: 0.625rem 0;
+  }
+
+  .seatYellow,
+  .seatGreen { align-self: start; margin-top: 0.625rem; }
+  .seatBlue,
+  .seatRed { align-self: end; margin-bottom: 0.625rem; }
+}
