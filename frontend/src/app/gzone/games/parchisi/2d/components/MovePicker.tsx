@@ -2,6 +2,7 @@
 
 import type { PlayerColor } from "../lib/boardGeometry";
 import { PALETTE } from "./theme";
+import styles from "./parchisi2d.module.css";
 
 /**
  * A row of large buttons, one per legal move, under the board. Pieces on a
@@ -32,7 +33,7 @@ export default function MovePicker({
             type="button"
             data-testid={`pick-${key}-${choice}`}
             onClick={() => onPick(color, Number(idStr), choice)}
-            className="flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-extrabold text-[#141a3d] shadow active:scale-95"
+            className={`flex min-h-11 min-w-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-extrabold text-[#5a2d00] ${styles.goldButton}`}
             aria-label={`Move ${p.label.toLowerCase()} piece ${idStr} ${choice} steps`}
           >
             <span aria-hidden className="h-4 w-4 rounded-full border-2 border-white shadow" style={{ background: p.main }} />

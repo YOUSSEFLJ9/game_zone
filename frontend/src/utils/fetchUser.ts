@@ -4,7 +4,7 @@ import { fetchWithAuth } from "@/utils/fetchWithAuth";
 export async function fetchUser() {
   
 	try {
-		let response = await fetchWithAuth('/api/auth/session', {
+		const response = await fetchWithAuth('/api/auth/session', {
 		});
 		if (response.ok) {
 			const data = await response.json();
