@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { colorsForPlayers, type PlayerColor } from "./lib/boardGeometry";
 import { useParchisi2D, type Seat, type SeatKind } from "./lib/useParchisi2D";
 import Board2D from "./components/Board2D";
+import MovePicker from "./components/MovePicker";
 import PlayerPanel from "./components/PlayerPanel";
 import WinModal from "./components/WinModal";
 import { ACCENT, PALETTE } from "./components/theme";
@@ -115,6 +116,8 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
   const turnSeat = state.turn ? seatOf(state.turn) : undefined;
   const humanTurn = turnSeat?.kind === "human";
   const canPick = humanTurn && queueIdle && !state.rolling;
+  // While the win screen is open, the game behind it can't be focused or clicked.
+  const over = state.phase === "over";
 
   const panel = (color: PlayerColor, align: "left" | "right") => (
     <PlayerPanel
@@ -135,12 +138,12 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
   else if (state.phase === "starting") hint = "Shuffling the pieces… get ready!";
   else if (state.phase === "error") hint = state.message ?? "Something went wrong.";
   else if (humanTurn && humanCanRoll) hint = `${turnSeat?.name === "You" ? "Your" : `${turnSeat?.name}'s`} turn: tap Roll`;
-  else if (humanTurn && Object.keys(state.movables).length && canPick) hint = "Tap a bouncing piece to move it";
+  else if (humanTurn && Object.keys(state.movables).length && canPick) hint = "Tap a bouncing piece, or pick a move below";
   else if (turnSeat) hint = `${turnSeat.name === "You" ? "You are" : `${turnSeat.name} is`} playing…`;
 
   return (
     <div className={`flex min-h-full w-full flex-col items-center gap-2 px-3 pb-3 pt-2 ${styles.game}`}>
-      <header className="flex w-full max-w-md items-center gap-2">
+      <header className="flex w-full max-w-md items-center gap-2" inert={over}>
         <button
           type="button"
           onClick={onExit}
@@ -157,7 +160,7 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
 
       {/* Grid areas: panels above and below the board when the screen is tall,
           beside it when the screen is wide (see .arena in the CSS module). */}
-      <div className={styles.arena}>
+      <div className={styles.arena} inert={over}>
         <div className={styles.seatYellow}>{panel("YELLOW", "left")}</div>
         <div className={styles.seatGreen}>{panel("GREEN", "right")}</div>
 
@@ -181,9 +184,11 @@ function Game({ seats, onExit, onRestart }: { seats: Seat[]; onExit: () => void;
         <div className={styles.seatRed}>{panel("RED", "right")}</div>
       </div>
 
-      <div className="mt-1 min-h-[1.5rem] text-center text-sm font-semibold text-white/80" data-testid="hint">
+      <div className="mt-1 min-h-[1.5rem] text-center text-sm font-semibold text-white/80" data-testid="hint" inert={over}>
         {state.phase === "playing" ? hint : ""}
       </div>
+
+      {canPick && state.phase === "playing" && <MovePicker movables={state.movables} onPick={move} />}
 
       {state.phase === "over" && state.winner && <WinModal winner={state.winner} onAgain={onRestart} onMenu={onExit} />}
     </div>

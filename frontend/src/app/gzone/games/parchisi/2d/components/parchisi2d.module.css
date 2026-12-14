@@ -214,3 +214,16 @@
   .seatBlue,
   .seatRed { align-self: end; margin-bottom: 0.625rem; }
 }
+
+/* A movable piece is easy to tap even when it is drawn small: its hit area
+   is at least 44px across, centred on the piece. */
+.movable::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+}

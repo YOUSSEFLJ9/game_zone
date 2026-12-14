@@ -222,20 +222,29 @@ export function useParchisi2D(seats: Seat[] | null) {
       return;
     }
 
-    queue.current = [];
-    setState({
-      phase: "connecting",
-      seats,
-      pieces: initialPieces(colors),
-      turn: null,
-      awaitingRoll: false,
-      dice: null,
-      rolling: false,
-      movables: {},
-      winner: null,
-      flash: null,
-      message: null,
-    });
+    // Start (or restart) a round from scratch: every piece in base and no
+    // queued events, pending moves or dice left over from an earlier game.
+    const resetRound = (message: string | null) => {
+      queue.current = [];
+      clearStuckTimer();
+      lastMovables.current = {};
+      lastTried.current = null;
+      gameIdRef.current = null;
+      setState({
+        phase: "connecting",
+        seats,
+        pieces: initialPieces(colors),
+        turn: null,
+        awaitingRoll: false,
+        dice: null,
+        rolling: false,
+        movables: {},
+        winner: null,
+        flash: null,
+        message,
+      });
+    };
+    resetRound(null);
 
     const forward = (name: ServerEvent["name"]) => (data: unknown) => enqueue({ name, data } as ServerEvent);
     let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -244,6 +253,12 @@ export function useParchisi2D(seats: Seat[] | null) {
     const wire = (socket: GameSocket) => {
       socketRef.current = socket;
       socket.on("connect", () => {
+        // A reconnect gets a brand-new game from the server, so the board
+        // must start over too, or it would show the old game's pieces.
+        if (started) {
+          started = false;
+          resetRound("Connection lost. Starting a new game.");
+        }
         socket.emit("createGame", { playersnumber: seats.length });
       });
       socket.on("connect_error", () => {
