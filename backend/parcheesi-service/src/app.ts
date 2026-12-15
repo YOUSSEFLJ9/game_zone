@@ -3,6 +3,7 @@ import fastify from 'fastify';
 import parchisiPlugin from './plugins/parchisiPlugin';
 import fastifyCors from "@fastify/cors";
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./utils/serviceUrls";
 
 
 
@@ -11,7 +12,7 @@ export async function buildApp()
     const app = fastify();
     app.register(metricsPlugin, { endpoint: "/metrics" });
     app.register( fastifyCors,{
-        origin: ["http://localhost:3000", "http://10.13.1.16:3000", "https://localhost:3000"],
+        origin: ALLOWED_ORIGINS,
         methods: ['GET', 'POST'],
         credentials: true});
         

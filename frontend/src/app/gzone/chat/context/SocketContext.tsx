@@ -1,7 +1,8 @@
 //  this context is used to provide the socket instance and online users to the components
 'use client';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { io, Socket } from 'socket.io-client';
+import { Socket } from 'socket.io-client';
+import { connectSocket } from '@/utils/backend';
 import { SocketContextType } from '../types/typesChat';
 import { useLoggedUserId } from '@/context/UserIdContext';
 
@@ -32,7 +33,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             return
         }
 
-        const newSocket = io({
+        const newSocket = connectSocket("", {
             path: "/socket.io/chat",
             query: { userId: userId.toString() },
             withCredentials: true,

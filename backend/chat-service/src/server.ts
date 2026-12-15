@@ -8,6 +8,7 @@ import { setupSocket } from './socket/socket';
 import { Server as HttpServer } from 'http';
 import { ApidataBase } from './utils/ApiDataBase';
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./utils/serviceUrls";
 // Create a server instance
 const fastifyServer: FastifyInstance = Fastify({
   logger: {
@@ -73,7 +74,7 @@ fastifyServer.setErrorHandler(function (error, request, reply) {
 // Register CORS to allow cross-origin requests
 fastifyServer.register(cors, {
   // Put your options here
-  origin: ["http://localhost:3000", "https://localhost:3000"], // Allow requests from frontend's origin
+  origin: ALLOWED_ORIGINS, // Allow requests from frontend's origin
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"], // Allow these HTTP methods
 });
 

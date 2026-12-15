@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { isDemoMode } from "@/utils/demoMode";
+import { connectSocket } from "@/utils/backend";
 import { OfflineSocket } from "./engine/offlineSocket";
 import { colorsForPlayers, progress, type PiecePos, type PlayerColor } from "./boardGeometry";
 
@@ -87,14 +88,14 @@ const SERVER_WAIT_MS = 4000;
 function socketFor(): GameSocket {
   // NEXT_PUBLIC_PARCHISI_ENGINE=browser skips the server entirely.
   if (process.env.NEXT_PUBLIC_PARCHISI_ENGINE === "browser") return new OfflineSocket();
-  // Vercel only hosts the frontend, so there is never a game server there.
+  // The demo (Vercel without NEXT_PUBLIC_BACKEND_URL) has no game server.
   if (isDemoMode()) return new OfflineSocket();
   // In production the app reaches the service through nginx and the gateway,
   // like the 3D game does. For local development set
   // NEXT_PUBLIC_PARCHISI_SOCKET_URL (for example http://localhost:5555).
   const direct = process.env.NEXT_PUBLIC_PARCHISI_SOCKET_URL;
   if (direct) return io(`${direct}/games/parchisi/local`, { transports: ["websocket"] });
-  return io("/games/parchisi/local", {
+  return connectSocket("/games/parchisi/local", {
     transports: ["websocket"],
     path: "/socket.io/parchisi",
     withCredentials: true,

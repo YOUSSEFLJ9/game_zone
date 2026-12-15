@@ -3,6 +3,7 @@ import fastifyHttpProxy from "@fastify/http-proxy";
 import * as jwt from "jsonwebtoken";
 import metricsPlugin from "fastify-metrics";
 import { SERVICES } from "./config/services";
+import { ALLOWED_ORIGINS } from "./config/origins";
 import cors from '@fastify/cors';
 import fastifyCookie from "@fastify/cookie";
 import dotenv from "dotenv"
@@ -21,7 +22,11 @@ declare module "fastify" {
 }
 
 
+// tokenType of the short-lived tickets that /api/socket-ticket hands out.
+const SOCKET_TICKET = "socket";
+
 const fastify = Fastify({
+  trustProxy: true,
   logger: {
     transport: {
       target: "pino-pretty",
@@ -39,7 +44,7 @@ const fastify = Fastify({
 
 // Register CORS to allow cross-origin requests
 fastify.register(cors, {
-  origin: ["http://localhost:3000", "https://localhost:3000"], // Allow requests from frontend's origin
+  origin: ALLOWED_ORIGINS, // set ALLOWED_ORIGINS to add the deployed frontend
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"], // Allow these HTTP methods
   credentials: true,   //  allow cookies
 });
@@ -72,8 +77,25 @@ fastify.addHook("preHandler", async (request: FastifyRequest, reply: FastifyRepl
 
   if (!isApi && !isSocket) return;
 
-  // 3. Read token from cookies
   const secret = process.env.JWT_SECRETS as string;
+
+  // A frontend on another domain (for example Vercel) can't send this domain's
+  // cookies on a socket, so it connects with a short-lived ticket from
+  // /api/socket-ticket instead (see SOCKET_TICKET below).
+  const ticket = isSocket ? (request.query as any)?.ticket : undefined;
+  if (typeof ticket === "string" && ticket) {
+    try {
+      const decoded: any = jwt.verify(ticket, secret);
+      if (decoded.tokenType !== SOCKET_TICKET) throw new Error("not a socket ticket");
+      request.headers['x-user-data'] = JSON.stringify(decoded);
+      return;
+    } catch (err) {
+      reply.code(401).send({ code: 401, message: "Unauthorized: Invalid socket ticket" });
+      return;
+    }
+  }
+
+  // 3. Read token from cookies
   const access = request.cookies.access_token;
   const refresh = request.cookies.refresh_token;
 
@@ -101,6 +123,22 @@ fastify.addHook("preHandler", async (request: FastifyRequest, reply: FastifyRepl
     reply.code(401).send({ code: 401, message: "Unauthorized: Invalid token" });
     return;
   }
+});
+
+// Health check for the host (Render) and the keep-alive ping. Not under /api, so no login.
+fastify.get("/health", async () => ({ ok: true }));
+
+// Gives a signed-in browser a ticket to open sockets to this gateway from another
+// domain. The browser reaches this through the frontend's /api rewrite, with its cookies.
+fastify.get("/api/socket-ticket", async (request, reply) => {
+  const user = JSON.parse(String(request.headers['x-user-data'] || "{}"));
+  if (!user.id) return reply.code(401).send({ message: "Unauthorized" });
+  const ticket = jwt.sign(
+    { id: user.id, email: user.email, tokenType: SOCKET_TICKET },
+    process.env.JWT_SECRETS as string,
+    { expiresIn: "1h" }
+  );
+  return { ticket };
 });
 
 // auth service proxy
@@ -216,7 +254,8 @@ fastify.register(fastifyHttpProxy, {
 // Start server
 const start = async () => {
   try {
-    await fastify.listen({ port: 5006, host: "0.0.0.0" });
+    // PORT is set by hosts like Render; docker-compose uses 5006 behind nginx.
+    await fastify.listen({ port: Number(process.env.PORT) || 5006, host: "0.0.0.0" });
     console.log("🚀 Gateway running at http://localhost:8080");
   } catch (err) {
     fastify.log.error(err);

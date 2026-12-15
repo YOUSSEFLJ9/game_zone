@@ -429,6 +429,10 @@ export async function authRoutes(app: FastifyInstance) {
       // if (user) return reply.redirect('/profile'); // already logged in
     
       const fastifyAny = app as any;
+      // Google sign-in is off when GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_CALLBACK aren't set.
+      if (!fastifyAny.googleOAuth2) {
+        return reply.code(503).send({ message: "Google sign-in isn't set up on this server yet." });
+      }
     
       // manually generate Google OAuth URL
       fastifyAny.googleOAuth2.generateAuthorizationUri(req, reply, (err: any, uri: string) => {
@@ -514,7 +518,7 @@ export async function authRoutes(app: FastifyInstance) {
           );
           setTmp2FACookie(reply, tmp_2fa);
           // await reply.send({ message: "2FA required" });
-          return reply.redirect(`${process.env.HOST}`);
+          return reply.redirect(process.env.HOST || "/");
         }  
       }
 
@@ -547,7 +551,7 @@ export async function authRoutes(app: FastifyInstance) {
     setRefreshTokenCookie(reply, refreshToken);
     console.log(" Google login successful. Tokens set.");
     // Redirect to frontend
-    return reply.redirect(`${process.env.HOST}`);
+    return reply.redirect(process.env.HOST || "/");
   
 } catch(error) {
         console.log(error);

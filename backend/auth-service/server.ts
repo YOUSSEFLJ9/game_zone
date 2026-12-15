@@ -10,12 +10,18 @@ import fastifySession from '@fastify/session';
 import crypto from 'crypto';
 import fastifyJwt from "@fastify/jwt";
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./src/utils/serviceUrls";
 
 dotenv.config();
  
-if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_CALLBACK || !process.env.JWT_SECRETS || !process.env.HOST) {
-  throw new Error('Missing required Google OAuth environment variables: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK');
+if (!process.env.JWT_SECRETS) {
+  throw new Error('Missing required environment variable: JWT_SECRETS');
 }
+
+// Google sign-in is optional: it is on when all three variables are set.
+const googleLoginEnabled = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_CALLBACK
+);
 
 const fastify = Fastify({ logger: true });
 fastify.register(metricsPlugin, { endpoint: "/metrics" });
@@ -27,28 +33,28 @@ fastify.register(cookie, {
 });
 
 // OAuth plugin
-fastify.register(fastifyOauth2, {
+if (googleLoginEnabled) fastify.register(fastifyOauth2, {
   name: 'googleOAuth2',
   scope: ['profile', 'email'],
   credentials: {
     client: {
-      id: process.env.GOOGLE_CLIENT_ID,
-      secret: process.env.GOOGLE_CLIENT_SECRET
+      id: process.env.GOOGLE_CLIENT_ID as string,
+      secret: process.env.GOOGLE_CLIENT_SECRET as string
     },
     auth: fastifyOauth2.GOOGLE_CONFIGURATION
   },
-  callbackUri: process.env.GOOGLE_CALLBACK
+  callbackUri: process.env.GOOGLE_CALLBACK as string
 });
 
 
 fastify.register(cors, {
-  origin: ['http://localhost:3000', "https://localhost:3000", `${process.env.HOST}:3000`], // allow your frontend's origin
+  origin: process.env.HOST ? [...ALLOWED_ORIGINS, process.env.HOST.replace(/\/$/, "")] : ALLOWED_ORIGINS, // ALLOWED_ORIGINS and HOST: the frontend's origins
   credentials: true,               // <— important!
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // important
 });
 
 fastify.register(fastifyJwt, {
-  secret: process.env.JWT_SECRETS
+  secret: process.env.JWT_SECRETS as string
 });
 
 for (const schema of userSchemas.schemas) {

@@ -1,1 +1,1 @@
-export const HOST="http://e3r4p12.1337.ma"
+export const HOST = process.env.NEXT_PUBLIC_HOST || "";

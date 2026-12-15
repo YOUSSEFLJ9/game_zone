@@ -1,0 +1,30 @@
+# Render Blueprint: the whole GameZone backend as one free web service.
+# The frontend stays on Vercel and reaches this service through vercel.json.
+# Steps are in DEPLOY.md.
+services:
+  - type: web
+    name: gamezone-backend-ylj9
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: free-deploy
+    dockerfilePath: ./deploy/all-in-one/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # Signs the login tokens. Render makes a random one on the first deploy.
+      - key: JWT_SECRETS
+        generateValue: true
+      # Where the app is opened. Google sign-in sends people back here.
+      - key: HOST
+        value: https://ft-trancendance-git-free-deploy-yousseflj9s-projects.vercel.app
+      # Browser origins that may open sockets to this service.
+      - key: ALLOWED_ORIGINS
+        value: https://ft-trancendance*.vercel.app
+      # Render's free plan blocks mail ports 25, 465 and 587, so new accounts are
+      # verified right away. See DEPLOY.md to turn email codes on later.
+      - key: EMAIL_VERIFICATION
+        value: "off"
+      # Optional settings (mail, Google sign-in, keeping the database across
+      # restarts) are added later in the Render dashboard; see DEPLOY.md.

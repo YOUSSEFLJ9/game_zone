@@ -3,6 +3,7 @@ import { Server as SocketIoServer } from "socket.io";
 import { Server as HttpServer} from "http";
 import { blob } from "stream/consumers";
 import { getTime } from "../utils/getTime";
+import { DB_SERVICE_URL, ALLOWED_ORIGINS } from "../utils/serviceUrls";
 
 let ioInstance: SocketIoServer | null = null;
 
@@ -27,7 +28,7 @@ const userCallState = new Map<string, CallSession>();
 export function setupSocket(server: HttpServer) {
   const io = new SocketIoServer(server, {
     cors: {
-      origin: ["http://localhost:3000", "https://localhost:3000"],
+      origin: ALLOWED_ORIGINS,
       methods: ["GET", "POST"],
     },
   });
@@ -341,7 +342,7 @@ export async function setOnlineTodb(userId: string, status: boolean, updateLastS
 
   try {
         // send the request to db-service
-      const res = await fetch('http://db-service:5000/api/chat/setOnlineStatus', {
+      const res = await fetch(`${DB_SERVICE_URL}/api/chat/setOnlineStatus`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

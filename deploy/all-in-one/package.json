@@ -1,0 +1,12 @@
+{
+  "name": "gamezone-all-in-one",
+  "private": true,
+  "description": "Runs every GameZone backend service in one process for small free hosts (see DEPLOY.md).",
+  "main": "start.js",
+  "scripts": {
+    "start": "node start.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

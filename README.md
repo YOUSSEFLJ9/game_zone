@@ -1,5 +1,7 @@
 # game_zone
 
+> **Deploying for free** (Vercel + Render, no card): see [DEPLOY.md](DEPLOY.md).
+
 A comprehensive full-stack web application featuring real-time multiplayer games, user authentication, chat functionality, and monitoring infrastructure. Built with modern technologies and microservices architecture.
 
 ## 🎮 Project Overview
