@@ -1,7 +1,9 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { hidePrivateFields } from "../utils/privateFields";
 
 
 export default async function routesDashboard(fastify: FastifyInstance) {
+    hidePrivateFields(fastify);
     const db = fastify.db;
     fastify.get('/hello1', async (request: FastifyRequest, reply: FastifyReply) => {
         try {

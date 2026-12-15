@@ -71,7 +71,7 @@ async function checkOldPassword(reply: FastifyReply, userId: string, oldPassword
 
       const data = await response.json();
       const user = data.user;
-      console.log("Fetched user for old password check:", user);
+      // (user row holds the password hash, so it is not logged)
 
       if (!user) {
         reply.status(400).send({
@@ -382,6 +382,11 @@ export async function getUserInfo(request: FastifyRequest, reply: FastifyReply) 
     }
 
     const data = await response.json();
+    // The password hash and the 2FA secret stay on the server.
+    if (data?.user) {
+      const { password, twofa_secret, ...user } = data.user;
+      data.user = user;
+    }
     return data;
   } catch (error) {
     console.error('Database error:', error);

@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { hidePrivateFields } from "../utils/privateFields";
 
 const skills = [
   "Quick_Reflexes",
@@ -146,6 +147,7 @@ export async function updateLevel(fastify: FastifyInstance, userId: number) {
 
 
 export default async function routesPong(fastify: FastifyInstance) {
+    hidePrivateFields(fastify);
   // get the db instance
   const db = fastify.db;
 

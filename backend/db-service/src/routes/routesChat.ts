@@ -1,5 +1,6 @@
 // this file contains all the routes for the chat application.
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { hidePrivateFields } from "../utils/privateFields";
 
 type FileMessageBody = {
     from: string;
@@ -13,6 +14,7 @@ type FileMessageBody = {
 };
 
 export default async function routesChat(fastify: FastifyInstance) {
+    hidePrivateFields(fastify);
 
     // access the db instance
     const db = fastify.db;
