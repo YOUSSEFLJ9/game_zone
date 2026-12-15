@@ -10,38 +10,7 @@ import { useSearchParams, useParams } from "next/navigation";
 import { fetchUserById } from "@/app/lib/apiDashboard";
 import Navbar from "@/components/layout/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
-
-export async function getNameAndAvatarFromId(id: number) {
-  try {
-    const data = await fetchUserById(id);
-    return {
-      name: data.userName,
-      avatarUrl: data.imageUrl,
-    };
-  } catch (error) {
-    console.error("Error fetching user by ID:", error);
-    return {
-      name: `playerId_${id}`,
-      avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
-    };
-  }
-}
-
-export const makePlayersFromIds = async (ids: number[]): Promise<Player[]> => {
-  const players = await Promise.all(
-    ids.map(async (id) => {
-      const { name, avatarUrl } = await getNameAndAvatarFromId(id);
-      return { id, name, avatarUrl, status: "pending" as const };
-    })
-  );
-  return players;
-};
-
-export const makePlayerFromId = async (id: number): Promise<Player> => {
-  const { name, avatarUrl } = await getNameAndAvatarFromId(id);
-  return { id, name, avatarUrl, status: "pending" as const };
-}
-
+import { getNameAndAvatarFromId, makePlayersFromIds, makePlayerFromId } from "./players";
 
 export default function Play() {
   const { tournamentTree, JoinTournament, add_players_to_round2, resetTournament, setTheWinner, getfinalPlayed, setFinalPlayed } = useTreeTournament();

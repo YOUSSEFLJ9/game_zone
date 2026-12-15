@@ -9,8 +9,8 @@ import { useSocket } from "../../../context/SocketContext";
 import toast from "react-hot-toast";
 import { useTreeTournament } from "../context/TreeTournamentContext";
 import { Player, Match, TreeTournament } from "../context/TreeTournamentContext";
-import { getNameAndAvatarFromId } from "../[tournamentID]/page";
-import { makePlayersFromIds } from "../[tournamentID]/page";
+import { getNameAndAvatarFromId } from "../[tournamentID]/players";
+import { makePlayersFromIds } from "../[tournamentID]/players";
 
 export default function JoinTournament() {
   const { tournamentTree, initializeTournament, JoinTournament, resetTournament } = useTreeTournament();

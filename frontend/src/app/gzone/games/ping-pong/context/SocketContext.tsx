@@ -3,7 +3,9 @@ import { useLoggedUserName } from "@/context/LoggedUserNameContext";
 import { useLoggedUserId } from "@/context/UserIdContext";
 import { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
-import { fetchUser } from "@/app/(auth)/login/page";
+import { fetchUser } from "@/utils/fetchUser";
+import { onGuestPage } from "@/utils/guestPaths";
+import { isDemoMode } from "@/utils/demoMode";
 import { useRouter } from "next/navigation";
 import { fetchMakePlayerOnline } from "@/app/lib/apiDashboard";
 import { fetchWithAuth } from "@/utils/fetchWithAuth";
@@ -40,7 +42,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       if (!user || !user.userName) {
         setLoggedUserName(null);
         setLoggedUserId(0);
-        router.push("/login");
+        if (!onGuestPage()) router.push("/login");
       } else {
         setLoggedUserName(user.userName);
         setLoggedUserId(user.id);
@@ -94,6 +96,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     if (!loggedUserId || !loggedUserName) {
       return;
     }
+    // The demo (Vercel preview) has no game server to connect to.
+    if (isDemoMode()) return;
 
     const newSocket = io({
       path: "/socket.io/ping-pong",

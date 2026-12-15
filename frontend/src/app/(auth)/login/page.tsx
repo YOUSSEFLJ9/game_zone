@@ -12,29 +12,16 @@ import { useSelectedUserId } from "@/context/SelectedUserId";
 import { useUserEmail } from "@/context/UserEmailContext";
 import { fetchWithAuth } from "@/utils/fetchWithAuth";
 import { HOST } from "@/utils/Hostname";
+import { fetchUser } from "@/utils/fetchUser";
+import { AUTH_UNAVAILABLE_MESSAGE, readAuthResponse } from "@/utils/authResponse";
 
 
 
-export async function fetchUser() {
-  
-	try {
-		let response = await fetchWithAuth('/api/auth/session', {
-		});
-		if (response.ok) {
-			const data = await response.json();
-			return data;
-		}
-     else {
-			console.log('Failed to fetch user:', response.statusText);
-			return null;
-		}
-    
-	} catch (error) {
-		console.log('Error fetching user:', error);
-		return null;
-	}
+// Where to go after signing in: the page the visitor first asked for, if any.
+function afterLoginPath(): string {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/gzone";
 }
-
 
 export default function LoginPage() {
   const router = useRouter();
@@ -62,7 +49,7 @@ export default function LoginPage() {
         setSelectedUserName(user.userName);
         setSelectedUserId(user.id);
         setLoggedUserId(user.id);
-        router.push("/gzone");
+        router.replace(afterLoginPath());
         return; 
       }
       setLoading(false);
@@ -83,8 +70,12 @@ export default function LoginPage() {
         credentials: "include",
       });
 
-      const data = await res.json().catch(() => ({}));
+      const { data, unavailable } = await readAuthResponse(res);
       console.log("response:", res.status, data);
+      if (unavailable) {
+        setErrorMsg(AUTH_UNAVAILABLE_MESSAGE);
+        return;
+      }
 
       setUserEmail(email); 
     
@@ -99,7 +90,7 @@ export default function LoginPage() {
           setSelectedUserName(data.user.userName);
           setSelectedUserId(data.user.id);
           setLoggedUserId(data.user.id);
-          router.push("/gzone");
+          router.replace(afterLoginPath());
         }
       }else {
         if (data && data.verifyEmail === true) {
@@ -116,6 +107,7 @@ export default function LoginPage() {
       } catch (err) {
             console.error("fetch error:", err);
             setError("Something went wrong");
+            setErrorMsg(err instanceof TypeError ? AUTH_UNAVAILABLE_MESSAGE : "Something went wrong. Please try again.");
           }
       };
   

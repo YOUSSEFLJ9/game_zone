@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowGraphConsoleLogBlock } from "@babylonjs/core";
-import {fetchUser} from "@/app/(auth)/login/page"
+import { fetchUser } from "@/utils/fetchUser";
+import { AUTH_UNAVAILABLE_MESSAGE, readAuthResponse } from "@/utils/authResponse";
 import { HOST } from "@/utils/Hostname";
 
 export default function SignupPage() {
@@ -51,7 +52,7 @@ export default function SignupPage() {
 
     const handleSubmit = async () => {
         try {
-            console.log("Attempting registration with", { userName, fullName, email, password });
+            console.log("Attempting registration with", { userName, fullName, email });
             const res = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -60,17 +61,22 @@ export default function SignupPage() {
                 })
             });
 
+            const { data: err, unavailable } = await readAuthResponse(res);
+            if (unavailable) {
+                setErrorMsg(AUTH_UNAVAILABLE_MESSAGE);
+                return;
+            }
             if (!res.ok) {
-                const err = await res.json();
                 const cleanMessage = err.message?.replace(/^body\//, "") || "Failed to register";
                 setErrorMsg(cleanMessage);
                 throw new Error(err.message || "Failed to register");
             }
-            const data = await res.json();
             router.push("/login");
             
         } catch (error) {
             console.error("Error during signup:", error);
+            // fetch itself failed (no network or no server): say so on the form.
+            if (error instanceof TypeError) setErrorMsg(AUTH_UNAVAILABLE_MESSAGE);
         }
     }
 

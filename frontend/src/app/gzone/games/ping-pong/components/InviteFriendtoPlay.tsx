@@ -8,7 +8,7 @@ import InviteStatusButton from "./InviteStatusButton";
 import { useInviteTimer } from "../hooks/useInviteTimer";
 import { useLoggedUserId } from "@/context/UserIdContext";
 import { useLoggedUserName } from "@/context/LoggedUserNameContext";
-import { fetchUser } from "@/app/(auth)/login/page";
+import { fetchUser } from "@/utils/fetchUser";
 import { useRouter } from "next/navigation";
 import { handleInvite } from "../utils/handleInvite";
 import { fetchWithAuth } from "@/utils/fetchWithAuth";
