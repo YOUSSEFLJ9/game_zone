@@ -1,7 +1,8 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import { io, type Socket } from "socket.io-client"
+import { type Socket } from "socket.io-client"
+import { connectSocket } from "@/utils/backend"
 
 interface SocketContextType {
   socket: Socket | null
@@ -66,7 +67,7 @@ export function SocketProvider({ children}: { children: ReactNode }) {
 
     // Initialize socket connection
 
-    const socketInstance = io(`/games/parchisi/${currentNamespace}`,
+    const socketInstance = connectSocket(`/games/parchisi/${currentNamespace}`,
       {
         transports: ["websocket"],
         path: `/socket.io/parchisi`,

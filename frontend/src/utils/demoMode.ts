@@ -1,6 +1,7 @@
 // Demo mode: lets the Vercel preview run the sign-up, sign-in and 2D Parcheesi flow
-// without the GameZone backend. It is on only on *.vercel.app hosts, or when
-// NEXT_PUBLIC_DEMO_MODE=1 is set at build time. The normal docker setup never uses it.
+// without the GameZone backend. It is on when NEXT_PUBLIC_DEMO_MODE=1 is set at
+// build time, or on *.vercel.app hosts when no backend is configured
+// (NEXT_PUBLIC_BACKEND_URL empty). The normal docker setup never uses it.
 //
 // Demo accounts live in this browser's localStorage only. Passwords are never sent
 // anywhere; only a salted SHA-256 hash is kept, and only in this browser.
@@ -12,7 +13,9 @@ const UNAVAILABLE =
   "This part needs the GameZone server, which isn't included in the demo.";
 
 export function isDemoHost(hostname: string): boolean {
-  return process.env.NEXT_PUBLIC_DEMO_MODE === "1" || hostname.endsWith(".vercel.app");
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "1") return true;
+  if (process.env.NEXT_PUBLIC_BACKEND_URL) return false;
+  return hostname.endsWith(".vercel.app");
 }
 
 export function isDemoMode(): boolean {

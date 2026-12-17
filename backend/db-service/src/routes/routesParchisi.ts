@@ -1,4 +1,5 @@
 import fastify, { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { hidePrivateFields } from "../utils/privateFields";
 import { updateCalendarData, updateLevel, updateRadarData } from "./routesPong";
 // import { get } from "https";
 
@@ -19,6 +20,7 @@ type ParchisiGame = {
 };
 
 export default async function routesParchisi(fastify: FastifyInstance) {
+    hidePrivateFields(fastify);
   // Start a new Parchisi game
 
   const db = fastify.db;

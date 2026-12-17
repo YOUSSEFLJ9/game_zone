@@ -2,7 +2,7 @@ import { FastifyReply, FastifyRequest } from "fastify";
 import { RegisterUserInput } from "./user.schema"
 import bcrypt from "bcryptjs";
 import { API_ROUTES } from "./utils/APIrouts";
-import { sendEmail } from "./utils/mailer";
+import { emailVerificationEnabled, sendEmail } from "./utils/mailer";
 import { clearAccessTokenCookie, clearRefreshTokenCookie } from "./utils/auth.utils";
 
 // function to check if user exists by email, username, or full name
@@ -126,9 +126,31 @@ export async function RegisterUser(
                 console.error('Failed to delete user:', await res.text());
             return reply.code(400).send({ message: 'Could not initialize user data. Please try again.' });
         }
-        await sendEmail(email, "Verify your email", `<p>Your verification code: <b>${verificationCode}</b></p>`);
         clearAccessTokenCookie(reply);
         clearRefreshTokenCookie(reply);
+
+        // Without a mail server (EMAIL_VERIFICATION=off), the account is verified
+        // right away so the user can sign in.
+        if (!emailVerificationEnabled()) {
+            const verifyRes = await fetch(API_ROUTES.VERIFY_USER_EMAIL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userId: newUser.id }),
+            });
+            if (!verifyRes.ok) {
+                console.error('Failed to mark user as verified:', await verifyRes.text());
+                return reply.code(400).send({ message: 'Could not register user. Please try again.' });
+            }
+            return reply.code(201).send({
+                id: newUser.id,
+                email: newUser.email,
+                userName: newUser.userName,
+                emailVerified: true,
+                message: "user created",
+            });
+        }
+
+        await sendEmail(email, "Verify your email", `<p>Your verification code: <b>${verificationCode}</b></p>`);
 
         // respond with the new user's details
         return reply.code(201).send({

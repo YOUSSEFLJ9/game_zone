@@ -5,6 +5,7 @@ import { dashboardRoutes } from "./src/dashboard.route";
 import { dashboardSchemas } from "./src/dashboard.schema";
 import cors from '@fastify/cors';
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./src/utils/serviceUrls";
 
 dotenv.config();
   
@@ -17,7 +18,7 @@ fastify.register(metricsPlugin, { endpoint: "/metrics" });
 fastify.register(dashboardRoutes, { prefix: "/api/dashboard" });
 
 fastify.register(cors, {
-  origin: ['http://localhost:3000', "https://localhost:3000" ,'http://0.0.0.0:3000'], // allow your frontend's origin
+  origin: ALLOWED_ORIGINS, // allow your frontend's origin
   credentials: true,               // <— important!
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // ✅ important
 });

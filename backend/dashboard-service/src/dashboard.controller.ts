@@ -2,11 +2,12 @@ import { FastifyReply, FastifyRequest } from "fastify";
 import { dashboardSchemas, FetchUserByIdParams, FetchUserParams, FetchUserResponse, FriendParams, RadarStatsParams } from "./dashboard.schema"
 import bcrypt from "bcryptjs";
 import { API_ROUTES } from "./utils/APIrouts";
+import { DB_SERVICE_URL } from "./utils/serviceUrls";
 
 
 // // function to find user by email
 // export const fetchUser = async (userName: string) => {
-//     const response = await fetch(`http://db-service:5000/users/${userName}`);
+//     const response = await fetch(`${DB_SERVICE_URL}/users/${userName}`);
 //     if (!response.ok) {
 //       throw new Error(`Error: ${response.status}`);
 //     }
@@ -21,7 +22,7 @@ export async function fetchUserHandler(
     const { userName } = request.params;
 
     try {
-        const user = await fetch("http://db-service:5000/api/dashboard/users/" + userName);
+        const user = await fetch(`${DB_SERVICE_URL}/api/dashboard/users/` + userName);
 
         if (!user.ok) {
             reply.status(404).send({ message: "User not found" });
@@ -52,7 +53,7 @@ export async function fetchUserByIdHandler(
     const { userId } = request.params;
 
     try {
-        const user = await fetch("http://db-service:5000/api/dashboard/usersId/" + userId);
+        const user = await fetch(`${DB_SERVICE_URL}/api/dashboard/usersId/` + userId);
 
         if (!user.ok) {
             reply.status(404).send({ message: "User not found" });
@@ -81,7 +82,7 @@ export async function fetchSearchUserHandler(
     const { prefix } = request.query;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/search?prefix=${encodeURIComponent(prefix)}`);;
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/search?prefix=${encodeURIComponent(prefix)}`);;
 
         if (!response.ok) {
             reply.status(404).send({ message: "No users found" });
@@ -113,7 +114,7 @@ export async function fetchRadarDataHandler(
     const { userName } = request.params;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/radarData/${userName}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/radarData/${userName}`);
 
         if (!response.ok) {
             reply.status(404).send({ message: "Radar data not found" });
@@ -146,7 +147,7 @@ export async function fetchFriendsByStatusHandler(
     const { status } = request.query;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/friends/${userId}?status=${encodeURIComponent(status)}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/${userId}?status=${encodeURIComponent(status)}`);
 
         console.log("response status from friends service: ", response.status, userId, status);
         if (!response.ok) {
@@ -180,7 +181,7 @@ export async function fetchFriendsBySentHandler(
     const { status } = request.query;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/friends/sentrequest/${userId}?status=${encodeURIComponent(status)}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/sentrequest/${userId}?status=${encodeURIComponent(status)}`);
 
         console.log("response status from friends service: ", response.status, userId, status);
         if (!response.ok) {
@@ -213,7 +214,7 @@ export async function friendRejectHandler(
     const { sender_id, receiver_id } = request.body;
 
     try {
-        const response = await fetch("http://db-service:5000/api/dashboard/friends/reject", {
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/reject`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
@@ -244,7 +245,7 @@ export async function friendAcceptHandler(
     const { sender_id, receiver_id } = request.body;
 
     try {
-        const response = await fetch("http://db-service:5000/api/dashboard/friends/accept", {
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/accept`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -275,7 +276,7 @@ export async function friendUnblockHandler(
     const { sender_id, receiver_id } = request.body;
 
     try {
-        const response = await fetch("http://db-service:5000/api/dashboard/friends/unblock", {
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/unblock`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -306,7 +307,7 @@ export async function friendRequestHandler(
     const { sender_id, receiver_id } = request.body;
 
     try {
-        const response = await fetch("http://db-service:5000/api/dashboard/friends/requestfriend", {
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/requestfriend`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -338,7 +339,7 @@ export async function fetchChartsDataHandler(
     const { game } = request.query;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/chartsdata/${userId}?game=${encodeURIComponent(game)}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/chartsdata/${userId}?game=${encodeURIComponent(game)}`);
         
         if (!response.ok) {
             reply.status(404).send({ message: "Charts data not found" });
@@ -369,7 +370,7 @@ export async function fetchFriendshipStatusHandler(
     const { userId1, userId2 } = request.query;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/friends/status?userId1=${userId1}&userId2=${userId2}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/friends/status?userId1=${userId1}&userId2=${userId2}`);
 
         if (!response.ok) {
             reply.status(404).send({ message: "Friendship status not found" });
@@ -399,7 +400,7 @@ export async function fetchRankDataHandler(
     reply: FastifyReply
 ) {
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/rank`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/rank`);
 
         if (!response.ok) {
             reply.status(404).send({ message: "Rank data not found" });
@@ -437,7 +438,7 @@ export async function fetchGamesHandler(
   
     try {
       const response = await fetch(
-        `http://db-service:5000/api/dashboard/Games/${userId}?gameType=${encodeURIComponent(gameType)}`
+        `${DB_SERVICE_URL}/api/dashboard/Games/${userId}?gameType=${encodeURIComponent(gameType)}`
       );
   
       if (!response.ok) {
@@ -475,7 +476,7 @@ export async function fetchNumPlayersHandler(
     reply: FastifyReply
 ) {
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/rank/numPlayers`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/rank/numPlayers`);
 
         if (!response.ok) {
             reply.status(404).send({ message: "Number of players not found" });
@@ -507,7 +508,7 @@ export async function fetchCalendarDataHandler(
     const { userName } = request.params;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/Calendar/${userName}`);
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/Calendar/${userName}`);
 
         if (!response.ok) {
             reply.status(404).send({ message: "Calendar data not found" });
@@ -539,7 +540,7 @@ export async function fetchMakePlayerOnlineHandler(
     const { online } = request.body;
 
     try {
-        const response = await fetch(`http://db-service:5000/api/dashboard/players/${userId}/online`, {
+        const response = await fetch(`${DB_SERVICE_URL}/api/dashboard/players/${userId}/online`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",

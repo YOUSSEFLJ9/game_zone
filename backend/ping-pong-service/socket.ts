@@ -6,6 +6,7 @@ import { on } from "events";
 // tournament staff
 import { registerTournamentEvents } from "./Tournament/tournamentSocket";
 import { TournamentSystem } from "./Tournament/TournamentSystem";
+import { DB_SERVICE_URL, ALLOWED_ORIGINS } from "./serviceUrls";
 
 interface Player {
   id: number;
@@ -119,7 +120,7 @@ setInterval(cleanupOrphanedStates, 2 * 60 * 1000);
 export function SocketFunction(fastify: FastifyInstance) {
   const io = new SocketIOServer(fastify.server, {
     cors: {
-      origin: ["http://localhost:3000"], // Adjust as needed for your client's origin
+      origin: ALLOWED_ORIGINS, // Adjust as needed for your client's origin
       methods: ["GET", "POST"],
       credentials: true,
     },
@@ -868,7 +869,7 @@ export function SocketFunction(fastify: FastifyInstance) {
             if (winner && player1.id === winner.id)
               user1 = 1;
 
-            const res = await fetch('http://db-service:5000/api/pong/addwinner', {
+            const res = await fetch(`${DB_SERVICE_URL}/api/pong/addwinner`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -1043,7 +1044,7 @@ export function SocketFunction(fastify: FastifyInstance) {
         if (player1.id === winner.id)
           user1 = 1;
 
-        const res = await fetch('http://db-service:5000/api/pong/addwinner', {
+        const res = await fetch(`${DB_SERVICE_URL}/api/pong/addwinner`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

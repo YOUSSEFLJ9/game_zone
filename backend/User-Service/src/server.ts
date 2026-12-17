@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { ProfileRoutes } from './routes/settingsRoutes';
 import multipart from '@fastify/multipart';
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./utils/serviceUrls";
 
 
 
@@ -24,7 +25,7 @@ server.register(metricsPlugin, { endpoint: "/metrics" });
 // createProfilesDir();
 
 server.register(cors, {
-  origin: ['http://localhost:3000', 'https://localhost:3000'], // allow your frontend's origin
+  origin: ALLOWED_ORIGINS, // allow your frontend's origin
   credentials: true,               // <— important!
   methods: ['GET', 'POST', 'PATCH'], // ✅ important
 });

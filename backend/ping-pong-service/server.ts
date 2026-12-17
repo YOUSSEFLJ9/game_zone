@@ -7,6 +7,7 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 import PongPlugin from './plugins/pongPlugin';
 import {SocketFunction} from "./socket"
 import metricsPlugin from "fastify-metrics";
+import { ALLOWED_ORIGINS } from "./serviceUrls";
 
 const fastify = Fastify({ logger: false });
 
@@ -14,7 +15,7 @@ fastify.register(metricsPlugin, { endpoint: "/metrics" });
 
 
 fastify.register(cors, {
-  origin: ["http://localhost:3000", "https://localhost:3000"],
+  origin: ALLOWED_ORIGINS,
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

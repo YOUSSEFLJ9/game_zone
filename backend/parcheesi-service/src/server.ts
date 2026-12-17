@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import socketManager from './plugins/socketManager';
 import { PORT } from './config';
 import {buildApp} from "./app"
+import { ALLOWED_ORIGINS } from "./utils/serviceUrls";
 
 
 
@@ -16,7 +17,7 @@ async function start()
   }
 
   const io = new Server(app.server, {
-    cors: { origin: ["http://localhost:3000", "https://localhost:3000" ,"http://10.13.1.16:3000"],
+    cors: { origin: ALLOWED_ORIGINS,
       methods: ['GET', 'POST'],
      },
   });

@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs";
 import { createProfilesDir } from "../utils/createProfilesDir";
 import { checkAuthenticatedUser } from "../utils/check_userauth";
 import { MAX_LENGTH_BIO, MAX_LENGTH_FULLNAME, VALID_LANGUAGES } from "../utils/constants";
+import { DB_SERVICE_URL } from "../utils/serviceUrls";
 
 const pump = promisify(pipeline);
 
@@ -59,7 +60,7 @@ function checkFieldsIsEmpty(fields: Record<string, string>): boolean {
 async function checkOldPassword(reply: FastifyReply, userId: string, oldPassword: string): Promise<boolean> {
 
   try {
-      const response = await fetch(`http://db-service:5000/api/settings/users/${userId}`);
+      const response = await fetch(`${DB_SERVICE_URL}/api/settings/users/${userId}`);
       if (!response.ok) {
         reply.status(400).send({
           status: 'error',
@@ -70,7 +71,7 @@ async function checkOldPassword(reply: FastifyReply, userId: string, oldPassword
 
       const data = await response.json();
       const user = data.user;
-      console.log("Fetched user for old password check:", user);
+      // (user row holds the password hash, so it is not logged)
 
       if (!user) {
         reply.status(400).send({
@@ -336,7 +337,7 @@ export async function UpdateProfile(request: FastifyRequest, reply: FastifyReply
 
   // fetch to the db to update the user http://localhost:5000/api/settings/users/updateprofile/${id}
   try {
-    const response = await fetch(`http://db-service:5000/api/settings/users/updateprofile/${id}`, {
+    const response = await fetch(`${DB_SERVICE_URL}/api/settings/users/updateprofile/${id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -375,12 +376,17 @@ export async function getUserInfo(request: FastifyRequest, reply: FastifyReply) 
       return;
   }
   try {
-    const response = await fetch(`http://db-service:5000/api/settings/users/${id}`);
+    const response = await fetch(`${DB_SERVICE_URL}/api/settings/users/${id}`);
     if (!response.ok) {
       throw new Error('Failed to fetch user data from database.');
     }
 
     const data = await response.json();
+    // The password hash and the 2FA secret stay on the server.
+    if (data?.user) {
+      const { password, twofa_secret, ...user } = data.user;
+      data.user = user;
+    }
     return data;
   } catch (error) {
     console.error('Database error:', error);

@@ -1,4 +1,5 @@
-const host = "http://db-service:5000";
+import { DB_SERVICE_URL } from "./serviceUrls";
+const host = `${DB_SERVICE_URL}`;
 
 export const ApidataBase = {
      // routes Parchisi service

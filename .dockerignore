@@ -1,0 +1,17 @@
+# Used by deploy/all-in-one/Dockerfile (build context = repository root).
+**/node_modules
+**/dist
+**/OUTDIR
+**/.env
+**/.DS_Store
+.git
+frontend
+grafana
+logstash
+filebeat
+prometheus_conf
+nginx
+export.ndjson
+backend/db-service/data/*.db*
+backend/chat-service/uploads
+backend/User-Service/profilesImages
