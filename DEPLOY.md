@@ -87,6 +87,33 @@ Every host, address and origin that used to be written in the code is now a sett
 default that keeps `docker compose` working. The full list with explanations is in
 [`.env.example`](.env.example) (backend) and [`frontend/.env.example`](frontend/.env.example).
 
+## Trying the whole app in a GitHub Codespace
+
+A Codespace runs the frontend and every backend service on one GitHub machine,
+behind one address on port 8080. It needs no hosting account or card.
+
+1. On GitHub, open the repository, press **Code**, then the **Codespaces** tab,
+   then **...** and **New with options**.
+2. Pick the `free-deploy` branch (or `main` once this is merged) and the
+   **4-core** machine, then press **Create codespace**.
+3. The first start builds everything, which takes several minutes. Then open
+   the **Ports** tab and the address next to **GameZone (8080)**. GitHub shows
+   a one-time warning page for development ports; press **Continue**.
+
+How it works: `.devcontainer/devcontainer.json` runs `deploy/codespace/setup.sh`
+once (builds the backend and `next build`), then `deploy/codespace/start.sh` on
+every start. That script starts the backend on 10000, the frontend on 3000 and
+`deploy/codespace/proxy.js` on 8080, which sends `/api` and `/socket.io` to the
+gateway and the rest to the frontend, like nginx does in docker-compose. It also
+makes port 8080 public, so the link opens without a GitHub sign-in. Logs are in
+`/tmp/gamezone/`. To restart everything, run `bash deploy/codespace/start.sh`.
+
+Free use: personal accounts get 120 core-hours a month, so a 4-core machine
+runs for about 30 hours (a 2-core one for about 60). A codespace stops after
+30 minutes without activity in its editor, and the link stops with it; start
+it again from the Codespaces list. The database lives on the codespace's disk,
+so it stays until the codespace is deleted.
+
 ## Running the all-in-one backend yourself
 
 ```bash

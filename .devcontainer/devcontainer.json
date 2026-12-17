@@ -1,0 +1,19 @@
+// GitHub Codespace that runs the whole GameZone app (frontend + every backend
+// service) behind one address on port 8080. Steps are in DEPLOY.md.
+{
+  "name": "GameZone",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Builds the backend and the frontend once, when the codespace is created.
+  "postCreateCommand": "bash deploy/codespace/setup.sh",
+  // Starts everything each time the codespace starts or wakes up.
+  "postStartCommand": "bash deploy/codespace/start.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "GameZone", "onAutoForward": "openBrowser" },
+    "3000": { "label": "frontend (inside)", "onAutoForward": "ignore" },
+    "10000": { "label": "backend (inside)", "onAutoForward": "ignore" },
+    "5000-5600": { "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}
